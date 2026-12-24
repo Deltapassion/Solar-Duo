@@ -1,7 +1,12 @@
-// Passerelle entre Electron et la page : transmet le fichier ouvert et l'annonce de mise à jour
+// Passerelle entre Electron et la page : fichier ouvert par double-clic, menu, mise à jour
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("solarDuoDesktop", {
   onOpen: cb => ipcRenderer.on("open-project", (_e, text) => cb(String(text))),
-  onUpdate: cb => ipcRenderer.on("update-available", (_e, info) => cb({ version: String(info.version), url: String(info.url) })),
+  onMenu: cb => ipcRenderer.on("sd:menu", (_e, what) => cb(String(what))),
+  // recherche de la dernière version publiée sur GitHub
+  check: () => ipcRenderer.invoke("sd:check"),
+  // téléchargement et installation de la nouvelle version
+  install: () => ipcRenderer.invoke("sd:install"),
+  onProgress: cb => { const f = (_e, p) => cb({ received: +p.received || 0, total: +p.total || 0 }); ipcRenderer.on("sd:progress", f); return () => ipcRenderer.removeListener("sd:progress", f); },
 });

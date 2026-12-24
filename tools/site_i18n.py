@@ -18,7 +18,7 @@ DYN["fr"] = dict(dl="Télécharger", dlFor="Télécharger pour ", useOnline="Uti
 
 # ---------------------------------------------------------------- English
 T["en"] = dict(nf="Features", nm="Method", nc="Screenshots", nt="Download", no="Online", nn="User guide", don="Donate",
- kick="Version 1.0.0 · Free software · Windows · macOS · Linux · online",
+ kick="Version 1.1.0 · Free software · Windows · macOS · Linux · online",
  lead="Size a photovoltaic system, off-grid with batteries or grid-connected: energy balance, panels, batteries, charge controller, inverter, cables and protection, with the wiring diagram and earthing. Designed for the classroom, free for everyone.",
  online="Use online", code="View the code on GitHub",
  h2f="From the energy balance to the protection diagram",
@@ -73,7 +73,7 @@ DYN["en"] = dict(dl="Download", dlFor="Download for ", useOnline="Use online", m
 
 # ---------------------------------------------------------------- Español
 T["es"] = dict(nf="Funciones", nm="Método", nc="Capturas", nt="Descargar", no="En línea", nn="Manual", don="Donar",
- kick="Versión 1.0.0 · Software libre · Windows · macOS · Linux · en línea",
+ kick="Versión 1.1.0 · Software libre · Windows · macOS · Linux · en línea",
  lead="Dimensionar una instalación fotovoltaica, aislada con baterías o conectada a la red: balance energético, paneles, baterías, regulador, inversor, cables y protecciones, con el esquema y la puesta a tierra. Pensado para el aula, gratuito para todos.",
  online="Usar en línea", code="Ver el código en GitHub",
  h2f="Del balance energético al esquema de protecciones",
@@ -128,7 +128,7 @@ DYN["es"] = dict(dl="Descargar", dlFor="Descargar para ", useOnline="Usar en lí
 
 # ---------------------------------------------------------------- Português
 T["pt"] = dict(nf="Funções", nm="Método", nc="Capturas", nt="Transferir", no="Online", nn="Manual", don="Fazer um donativo",
- kick="Versão 1.0.0 · Software livre · Windows · macOS · Linux · online",
+ kick="Versão 1.1.0 · Software livre · Windows · macOS · Linux · online",
  lead="Dimensionar uma instalação fotovoltaica, isolada com baterias ou ligada à rede: balanço energético, painéis, baterias, regulador, inversor, cabos e proteções, com o esquema e a ligação à terra. Pensado para a sala de aula, gratuito para todos.",
  online="Usar online", code="Ver o código no GitHub",
  h2f="Do balanço energético ao esquema das proteções",
@@ -183,7 +183,7 @@ DYN["pt"] = dict(dl="Transferir", dlFor="Transferir para ", useOnline="Usar onli
 
 # ---------------------------------------------------------------- Deutsch
 T["de"] = dict(nf="Funktionen", nm="Methode", nc="Bilder", nt="Herunterladen", no="Online", nn="Anleitung", don="Spenden",
- kick="Version 1.0.0 · Freie Software · Windows · macOS · Linux · online",
+ kick="Version 1.1.0 · Freie Software · Windows · macOS · Linux · online",
  lead="Eine Photovoltaikanlage auslegen, als Inselanlage mit Batterien oder netzgekoppelt: Energiebilanz, Module, Batterien, Laderegler, Wechselrichter, Kabel und Schutzeinrichtungen, mit Schaltplan und Erdung. Für den Unterricht gedacht, für alle kostenlos.",
  online="Online nutzen", code="Code auf GitHub ansehen",
  h2f="Von der Energiebilanz zum Schaltplan der Schutzeinrichtungen",
@@ -238,7 +238,7 @@ DYN["de"] = dict(dl="Herunterladen", dlFor="Herunterladen für ", useOnline="Onl
 
 # ---------------------------------------------------------------- Italiano
 T["it"] = dict(nf="Funzioni", nm="Metodo", nc="Immagini", nt="Scarica", no="Online", nn="Manuale", don="Fai una donazione",
- kick="Versione 1.0.0 · Software libero · Windows · macOS · Linux · online",
+ kick="Versione 1.1.0 · Software libero · Windows · macOS · Linux · online",
  lead="Dimensionare un impianto fotovoltaico, isolato con batterie o connesso alla rete: bilancio energetico, pannelli, batterie, regolatore, inverter, cavi e protezioni, con lo schema e la messa a terra. Pensato per la classe, gratuito per tutti.",
  online="Usa online", code="Vedi il codice su GitHub",
  h2f="Dal bilancio energetico allo schema delle protezioni",
@@ -293,7 +293,7 @@ DYN["it"] = dict(dl="Scarica", dlFor="Scarica per ", useOnline="Usa online", mob
 
 # ---------------------------------------------------------------- Ελληνικά
 T["el"] = dict(nf="Λειτουργίες", nm="Μέθοδος", nc="Εικόνες", nt="Λήψη", no="Online", nn="Εγχειρίδιο", don="Δωρεά",
- kick="Έκδοση 1.0.0 · Ελεύθερο λογισμικό · Windows · macOS · Linux · online",
+ kick="Έκδοση 1.1.0 · Ελεύθερο λογισμικό · Windows · macOS · Linux · online",
  lead="Διαστασιολόγηση φωτοβολταϊκής εγκατάστασης, αυτόνομης με μπαταρίες ή συνδεδεμένης στο δίκτυο: ενεργειακό ισοζύγιο, πάνελ, μπαταρίες, ρυθμιστής φόρτισης, αντιστροφέας, καλώδια και προστασίες, με το σχέδιο και τη γείωση. Σχεδιασμένο για την τάξη, δωρεάν για όλους.",
  online="Χρήση online", code="Ο κώδικας στο GitHub",
  h2f="Από το ενεργειακό ισοζύγιο στο σχέδιο των προστασιών",
@@ -348,7 +348,7 @@ DYN["el"] = dict(dl="Λήψη", dlFor="Λήψη για ", useOnline="Χρήση 
 
 # ---------------------------------------------------------------- 中文
 T["zh"] = dict(nf="功能", nm="方法", nc="截图", nt="下载", no="在线版", nn="使用手册", don="捐赠",
- kick="版本 1.0.0 · 自由软件 · Windows · macOS · Linux · 在线",
+ kick="版本 1.1.0 · 自由软件 · Windows · macOS · Linux · 在线",
  lead="光伏系统设计计算：离网（带蓄电池）或并网系统。能耗统计、光伏组件、蓄电池、充电控制器、逆变器、电缆与保护电器，并给出接线图和接地。为课堂设计，人人免费。",
  online="在线使用", code="在 GitHub 上查看代码",
  h2f="从能耗统计到保护电器接线图",
@@ -403,7 +403,7 @@ DYN["zh"] = dict(dl="下载", dlFor="下载 ", useOnline="在线使用", mob="�
 
 # ---------------------------------------------------------------- Русский
 T["ru"] = dict(nf="Возможности", nm="Методика", nc="Скриншоты", nt="Скачать", no="Онлайн", nn="Руководство", don="Поддержать",
- kick="Версия 1.0.0 · Свободное ПО · Windows · macOS · Linux · онлайн",
+ kick="Версия 1.1.0 · Свободное ПО · Windows · macOS · Linux · онлайн",
  lead="Расчёт фотоэлектрической установки — автономной с аккумуляторами или подключённой к сети: энергобаланс, панели, аккумуляторы, контроллер заряда, инвертор, кабели и защита, со схемой и заземлением. Создано для учебных занятий, бесплатно для всех.",
  online="Открыть онлайн", code="Код на GitHub",
  h2f="От энергобаланса до схемы защиты",
@@ -458,7 +458,7 @@ DYN["ru"] = dict(dl="Скачать", dlFor="Скачать для ", useOnline=
 
 # ---------------------------------------------------------------- Українська
 T["uk"] = dict(nf="Можливості", nm="Методика", nc="Знімки", nt="Завантажити", no="Онлайн", nn="Посібник", don="Підтримати",
- kick="Версія 1.0.0 · Вільне ПЗ · Windows · macOS · Linux · онлайн",
+ kick="Версія 1.1.0 · Вільне ПЗ · Windows · macOS · Linux · онлайн",
  lead="Розрахунок фотоелектричної установки — автономної з акумуляторами або під'єднаної до мережі: енергобаланс, панелі, акумулятори, контролер заряду, інвертор, кабелі та захист, зі схемою та заземленням. Створено для навчання, безкоштовно для всіх.",
  online="Відкрити онлайн", code="Код на GitHub",
  h2f="Від енергобалансу до схеми захисту",
@@ -513,7 +513,7 @@ DYN["uk"] = dict(dl="Завантажити", dlFor="Завантажити дл
 
 # ---------------------------------------------------------------- العربية
 T["ar"] = dict(nf="الميزات", nm="المنهجية", nc="صور", nt="تنزيل", no="عبر الإنترنت", nn="الدليل", don="تبرّع",
- kick="الإصدار 1.0.0 · برنامج حر · Windows · macOS · Linux · عبر الإنترنت",
+ kick="الإصدار 1.1.0 · برنامج حر · Windows · macOS · Linux · عبر الإنترنت",
  lead="حساب أبعاد منظومة كهروضوئية، معزولة ببطاريات أو متصلة بالشبكة: الحصيلة الطاقية، الألواح، البطاريات، منظم الشحن، العاكس، الكابلات والحمايات، مع المخطط والتأريض. مصمم للفصل الدراسي، ومجاني للجميع.",
  online="الاستخدام عبر الإنترنت", code="الشيفرة على GitHub",
  h2f="من الحصيلة الطاقية إلى مخطط الحمايات",
@@ -568,7 +568,7 @@ DYN["ar"] = dict(dl="تنزيل", dlFor="تنزيل لـ ", useOnline="الاس�
 
 # ---------------------------------------------------------------- Shqip
 T["sq"] = dict(nf="Funksionet", nm="Metoda", nc="Pamje", nt="Shkarko", no="Në internet", nn="Udhëzuesi", don="Dhuro",
- kick="Versioni 1.0.0 · Softuer i lirë · Windows · macOS · Linux · në internet",
+ kick="Versioni 1.1.0 · Softuer i lirë · Windows · macOS · Linux · në internet",
  lead="Përmasimi i një impianti fotovoltaik, të izoluar me bateri ose të lidhur me rrjetin: bilanci energjetik, panelet, bateritë, rregullatori i karikimit, invertori, kabllot dhe mbrojtjet, me skemën dhe tokëzimin. I menduar për klasën, falas për të gjithë.",
  online="Përdore në internet", code="Shih kodin në GitHub",
  h2f="Nga bilanci energjetik te skema e mbrojtjeve",

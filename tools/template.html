@@ -6,126 +6,13 @@
 <title>Solar Duo</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,%%FAVICON%%">
 <style>
-:root{
-  --celeste:#74ACDF; --celeste-d:#3f7fb8; --celeste-l:#e8f2fb;
-  --gold:#F6B40E; --gold-l:#fff4d6; --brown:#85340A;
-  --ink:#1f2933; --muted:#5f6b76; --line:#d9e2ea; --bg:#f5f8fb; --card:#fff;
-  --ok:#1e7b45; --ok-l:#e3f5ea; --warn:#a35a00; --warn-l:#fff1dc; --err:#b3261e; --err-l:#fde8e6;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
-header{position:relative;background:#6d93b8 url("data:image/jpeg;base64,%%PHOTO%%") center 42%/cover no-repeat;border-bottom:3px solid var(--gold)}
-header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 55%,rgba(0,0,0,.15))}
-header .hwrap{position:relative}
-.hwrap{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 18px}
-.logo{width:86px;height:86px;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.15))}
-.brand h1{margin:0;font-size:38px;letter-spacing:2px;color:#D7261E;font-weight:800;line-height:1;text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px #fff}
-.brand h1 span{color:#5a9bd8;letter-spacing:8px;margin-left:8px}
-.brand p{margin:6px 0 0;color:#1f2933;font-size:14px;font-weight:700;text-shadow:0 0 3px #fff,0 0 6px #fff}
-.hright{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.lang{display:flex;gap:4px}
-.lang button{border:1px solid rgba(0,0,0,.15);background:#fff;border-radius:6px;padding:3px 8px;font-weight:700;cursor:pointer;font-size:12px;color:var(--ink)}
-.lang button.on{background:var(--brown);color:#fff;border-color:var(--brown)}
-.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
-.btn:hover{border-color:var(--celeste-d)}
-.btn.primary{background:var(--brown);border-color:var(--brown);color:#fff}
-.btn.gold{background:var(--gold);border-color:#d99a00;color:#3b2200}
-nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav .nwrap{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 12px}
-nav button{border:0;background:none;padding:12px 14px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-nav button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--celeste-l);color:var(--celeste-d);font-size:12px;margin-right:6px}
-nav button.on{color:var(--brown);border-bottom-color:var(--gold)}
-nav button.on .n{background:var(--gold);color:#3b2200}
-nav button[hidden]{display:none}
-main{max-width:1180px;margin:0 auto;padding:18px}
-section.tab{display:none}
-section.tab.on{display:block}
-h2{margin:4px 0 4px;font-size:22px;color:var(--brown)}
-.lead{color:var(--muted);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
-.card h3{margin:0 0 12px;font-size:16px;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
-label.f small{font-weight:400}
-input,select{font:inherit;padding:7px 9px;border:1px solid #c7d3de;border-radius:7px;background:#fff;color:var(--ink);min-width:0}
-input:focus,select:focus{outline:2px solid var(--celeste);border-color:var(--celeste-d)}
-input[type=number]{text-align:right}
-.seg{display:flex;gap:0;border:1px solid #c7d3de;border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
-.seg button{border:0;background:#fff;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--muted)}
-.seg button+button{border-left:1px solid #c7d3de}
-.seg button.on{background:var(--celeste-d);color:#fff}
-table{border-collapse:collapse;width:100%}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);background:#f8fafc}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-#loads input{width:100%}
-#loads td:nth-child(1){min-width:170px}
-#loads td:nth-child(n+2):nth-child(-n+8) input{width:74px}
-#loads td{padding:5px 4px}
-details.kuks summary{cursor:pointer;font-weight:700;font-size:16px}
-details.kuks[open] summary{margin-bottom:10px}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.kgrid h4{margin:0 0 6px;font-size:14px;color:var(--brown)}
-table.ref td,table.ref th{padding:4px 8px;font-size:13px}
-.prot{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
-.prot h4{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tag{font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px;text-transform:uppercase;letter-spacing:.3px}
-.tag.ob{background:#fde8e6;color:#b3261e}.tag.rec{background:#fff1dc;color:#a35a00}.tag.ok{background:#e3f5ea;color:#1e7b45}
-.prot .ref{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--gold-l);border-radius:6px;padding:2px 6px}
-.prot ul{margin:6px 0 0 18px;padding:0}.prot li{margin:2px 0}
-#schemaProt,#schemaProt2{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
-.doc table{font-size:13px}
-.doc tr.pick{cursor:pointer}
-.doc tr.pick:hover td{background:#f3f8fd}
-.doc tr.sel td{background:#ffe9a8!important;font-weight:700}
-.doc tr.sel td:first-child::before{content:"✔ ";color:#1e7b45}
-.doc tr.nok td{color:#9aa5b1}
-.doc h3 a,.doc td a{color:var(--celeste-d);font-weight:600;font-size:12px}
-.doc .scroll{overflow-x:auto}
-.cpl{overflow-x:auto;margin-top:10px}.cpl svg{display:block;max-width:100%;height:auto}
-.cpl p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.del{border:0;background:none;color:var(--err);cursor:pointer;font-size:18px;line-height:1}
-tfoot td{font-weight:700;background:var(--gold-l)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:4px}
-.kpi{background:var(--celeste-l);border-radius:10px;padding:10px 12px;border-left:4px solid var(--celeste-d)}
-.kpi.g{background:var(--gold-l);border-left-color:var(--gold)}
-.kpi b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.kpi span{font-size:12px;color:var(--muted);font-weight:600}
-.kpi i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-.formula{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:13.5px;background:#fbfcfd;border:1px dashed #c9d6e2;border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
-.formula .t{font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;color:var(--brown);display:block;white-space:normal;margin-bottom:2px;font-size:13px}
-.msg{border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
-.msg.ok{background:var(--ok-l);color:var(--ok)}
-.msg.warn{background:var(--warn-l);color:var(--warn)}
-.msg.err{background:var(--err-l);color:var(--err)}
-.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
-.hint a{color:var(--celeste-d)}
-.navbtns{display:flex;justify-content:space-between;margin-top:6px}
-#synop{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
-footer{max-width:1180px;margin:10px auto 30px;padding:0 18px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.printonly{display:none}
-@media (max-width:640px){.logo{width:60px;height:60px}.brand h1{font-size:24px}.hwrap{flex-wrap:wrap}.hright{margin-left:0;align-items:flex-start}}
-@media print{
-  header,nav,.navbtns,.tools,.lang,.noprint,footer{display:none!important}
-  body{background:#fff;font-size:12px}
-  main{padding:0;max-width:none}
-  section.tab{display:none!important}
-  section#t-sum{display:block!important}
-  .card{break-inside:avoid;border-color:#bbb}
-  .card.big{break-inside:auto}
-  .formula{white-space:normal;break-inside:avoid}
-  .printonly{display:flex!important;align-items:center;gap:12px;border-bottom:3px solid var(--gold);padding-bottom:8px;margin-bottom:12px}
-  .printonly svg{width:60px;height:60px}
-}
+%%CSS%%
 </style>
 </head>
 <body>
 <header>
   <div class="hwrap">
-    <svg class="logo" viewBox="-215 -215 430 430" aria-hidden="true">%%SUN%%</svg>
+    <svg class="logo" viewBox="-215 -215 430 430" aria-hidden="true"><g id="sunG">%%SUN%%</g></svg>
     <div class="brand">
       <h1>SOLAR<span>DUO</span></h1>
       <p data-i="tagline"></p>
@@ -137,6 +24,7 @@ footer{max-width:1180px;margin:10px auto 30px;padding:0 18px;color:var(--muted);
         <button class="btn" id="bOpen" data-i="open"></button>
         <button class="btn" id="bSave" data-i="save"></button>
         <button class="btn gold" id="bPrint" data-i="print"></button>
+        <button class="btn" id="bSet" type="button"><span class="ico" aria-hidden="true">⚙</span><span data-i="btn_settings"></span></button>
         <input type="file" id="fOpen" accept=".json,.solarduo" hidden>
       </div>
     </div>
@@ -367,7 +255,7 @@ footer{max-width:1180px;margin:10px auto 30px;padding:0 18px;color:var(--muted);
 
 <!-- 9. SYNTHESE -->
 <section class="tab" id="t-sum">
-  <div class="printonly"><svg viewBox="-215 -215 430 430">%%SUN%%</svg><div><b style="font-size:20px;color:var(--brown)">SOLAR DUO</b><br><span id="prTitle"></span></div></div>
+  <div class="printonly"><svg viewBox="-215 -215 430 430"><use href="#sunG"/></svg><div><b style="font-size:20px;color:var(--brown)">SOLAR DUO</b><br><span id="prTitle"></span></div></div>
   <h2 data-i="t_sum"></h2>
   <p class="lead" id="sumLead"></p>
   <div id="sumMsgs"></div>
@@ -387,9 +275,18 @@ footer{max-width:1180px;margin:10px auto 30px;padding:0 18px;color:var(--muted);
   <span data-i="license"></span>
 </footer>
 
+<div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="box"><button class="btn x" type="button" data-close aria-label="×">×</button><h2 id="modalTitle"></h2><div id="modalBody"></div></div></div>
+<div class="overlay" id="upd" role="dialog" aria-modal="true" aria-labelledby="updTitle"><div class="box">
+  <div class="upd-head"><svg viewBox="-215 -215 430 430" aria-hidden="true"><use href="#sunG"/></svg><div><h2 id="updTitle" data-i="upd_title"></h2><p id="updSub"></p></div></div>
+  <div class="upd-news" id="updNews"></div>
+  <div class="upd-bar" id="updBar2"><i></i></div><p class="upd-st" id="updSt"></p>
+  <div class="row2" id="updBtns"></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script>
 "use strict";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 /* ---------- Données ---------- */
 // Irradiation moyenne journalière sur plan incliné (kWh/m²/j) — ordres de grandeur PVGIS.
@@ -921,9 +818,61 @@ Object.assign(I18N.es, {
  float_rule:"Ni el + ni el − están conectados a tierra: un primer defecto de aislamiento no es peligroso pero debe detectarse.",
  float_note:"Protecciones y seccionamiento en las dos polaridades; un controlador de aislamiento señala el primer defecto."
 });
-Object.assign(I18N.fr,{upd_msg:"Une nouvelle version de Solar Duo est disponible : {v}.",upd_dl:"Télécharger"});
-Object.assign(I18N.en,{upd_msg:"A new version of Solar Duo is available: {v}.",upd_dl:"Download"});
-Object.assign(I18N.es,{upd_msg:"Hay una nueva versión de Solar Duo disponible: {v}.",upd_dl:"Descargar"});
+/* Réglages d'interface (mêmes choix que CÂBLE DUO et LUX DUO) et mise à jour */
+Object.assign(I18N.fr,{
+ help_tab:"Aide",help_title:"Aide de Solar Duo",help_notice:"Ouvrir la notice complète",help_site:"Site de Solar Duo",
+ help_steps:"La démarche",help_tips:"Astuces",help_about:"À propos",
+ help_s:["<b>Projet et site</b> : type d'installation (site isolé ou raccordé au réseau), lieu et ensoleillement.","<b>Bilan énergétique</b> : les appareils, leur puissance et leur durée d'utilisation ; Ku et Ks pour la puissance appelée.","<b>Panneaux</b> : puissance crête, nombre de modules en série et en parallèle.","<b>Batteries</b> : capacité selon l'autonomie et la profondeur de décharge.","<b>Régulateur et onduleur</b>, puis <b>Câbles</b> : sections et chutes de tension.","<b>Protections</b> : fusibles, sectionnement, disjoncteurs, parafoudres, différentiel et mise à la terre.","<b>Documentation technique</b> pour choisir le matériel, puis <b>Synthèse</b> à imprimer."],
+ help_t:["Chaque résultat affiche sa formule avec les valeurs : l'élève peut refaire le calcul.","Pour commencer vite : « Exemples de TD » dans l'onglet Projet et site.","Enregistrer crée un fichier .solarduo à rouvrir plus tard ; Imprimer / PDF sort la synthèse.","⚙ Réglages : thème, couleurs, taille du texte, boutons en relief.","F1 ouvre cette aide ; Échap ferme les fenêtres."],
+ upd_msg:"Une nouvelle version de Solar Duo est disponible : {v}.",upd_dl:"Télécharger",
+ upd_title:"Mise à jour disponible",upd_sub:"Version {v} — vous avez la version {c}.",upd_install:"Installer maintenant",upd_later:"Plus tard",
+ upd_skip:"Ignorer cette version",upd_site:"Voir sur le site",upd_news:"Nouveautés",upd_dling:"Téléchargement… {p}",upd_launch:"L'installeur se lance ; Solar Duo va se fermer.",
+ upd_opened:"Le fichier est téléchargé et ouvert. Suivez l'installation, puis relancez Solar Duo.",upd_mac:"Le fichier est téléchargé : glissez « Solar Duo » dans le dossier Applications pour remplacer l'ancienne version.",
+ upd_err:"Le téléchargement a échoué. Vous pouvez télécharger la version depuis le site.",upd_check:"Rechercher une mise à jour",upd_none:"Solar Duo est à jour (version {v}).",upd_off:"Impossible de joindre GitHub. Vérifiez la connexion Internet.",
+ upd_auto:"Rechercher les mises à jour au démarrage",
+ btn_settings:"Réglages",set_title:"Réglages",set_lang:"Langue",set_preset:"Thème",set_text:"Taille du texte",set_round:"Coins",
+ set_acc:"Couleur principale (onglets, repères, bouton Imprimer)",set_acc2:"Couleur secondaire (résultats, boutons actifs)",
+ set_bg:"Fond",set_panel:"Panneaux",set_head:"Barre des onglets",set_paper:"Papier des schémas",set_relief:"Boutons en relief",set_anim:"Animations",
+ set_reset:"Couleurs par défaut",set_close:"Fermer",set_custom:"Couleur personnalisée",set_colors:"Couleurs",
+ th_auto:"Automatique",th_clair:"Clair",th_sombre:"Sombre",th_ardoise:"Ardoise",th_nuit:"Bleu nuit",th_sable:"Sable",th_foret:"Forêt",th_contraste:"Contraste élevé",th_ciel:"Ciel d'Argentine",
+ o_ts_s:"Petite",o_ts_m:"Normale",o_ts_l:"Grande",o_r0:"Carrés",o_r1:"Arrondis",o_r2:"Très arrondis",o_p_white:"Blanc",o_p_cream:"Crème",o_p_blue:"Calque bleuté"
+});
+Object.assign(I18N.en,{
+ help_tab:"Help",help_title:"Solar Duo help",help_notice:"Open the full user guide",help_site:"Solar Duo website",
+ help_steps:"The method",help_tips:"Tips",help_about:"About",
+ help_s:["<b>Project & site</b>: type of system (off-grid or grid-connected), location and solar resource.","<b>Energy balance</b>: appliances, power and hours of use; Ku and Ks for the demand power.","<b>Panels</b>: peak power, number of modules in series and in parallel.","<b>Batteries</b>: capacity from autonomy and depth of discharge.","<b>Charge controller & inverter</b>, then <b>Cables</b>: cross-sections and voltage drops.","<b>Protection</b>: fuses, isolation, circuit breakers, surge protectors, RCD and earthing.","<b>Technical documentation</b> to choose the equipment, then the <b>Summary</b> to print."],
+ help_t:["Every result shows its formula with the values, so students can redo the calculation.","To start quickly: “Worked examples” in the Project & site tab.","Save creates a .solarduo file to reopen later; Print / PDF prints the summary.","⚙ Settings: theme, colours, text size, raised buttons.","F1 opens this help; Esc closes windows."],
+ upd_msg:"A new version of Solar Duo is available: {v}.",upd_dl:"Download",
+ upd_title:"Update available",upd_sub:"Version {v} — you have version {c}.",upd_install:"Install now",upd_later:"Later",
+ upd_skip:"Skip this version",upd_site:"See on the website",upd_news:"What's new",upd_dling:"Downloading… {p}",upd_launch:"The installer is starting; Solar Duo will close.",
+ upd_opened:"The file has been downloaded and opened. Follow the installation, then restart Solar Duo.",upd_mac:"The file has been downloaded: drag “Solar Duo” into the Applications folder to replace the old version.",
+ upd_err:"The download failed. You can download the new version from the website.",upd_check:"Check for updates",upd_none:"Solar Duo is up to date (version {v}).",upd_off:"Cannot reach GitHub. Check your Internet connection.",
+ upd_auto:"Check for updates at startup",
+ btn_settings:"Settings",set_title:"Settings",set_lang:"Language",set_preset:"Theme",set_text:"Text size",set_round:"Corners",
+ set_acc:"Main colour (tabs, markers, Print button)",set_acc2:"Second colour (results, active buttons)",
+ set_bg:"Background",set_panel:"Panels",set_head:"Tab bar",set_paper:"Diagram paper",set_relief:"Raised buttons",set_anim:"Animations",
+ set_reset:"Default colours",set_close:"Close",set_custom:"Custom colour",set_colors:"Colours",
+ th_auto:"Automatic",th_clair:"Light",th_sombre:"Dark",th_ardoise:"Slate",th_nuit:"Midnight blue",th_sable:"Sand",th_foret:"Forest",th_contraste:"High contrast",th_ciel:"Argentine sky",
+ o_ts_s:"Small",o_ts_m:"Normal",o_ts_l:"Large",o_r0:"Square",o_r1:"Rounded",o_r2:"Very rounded",o_p_white:"White",o_p_cream:"Cream",o_p_blue:"Blue tracing"
+});
+Object.assign(I18N.es,{
+ help_tab:"Ayuda",help_title:"Ayuda de Solar Duo",help_notice:"Abrir el manual completo",help_site:"Sitio de Solar Duo",
+ help_steps:"El método",help_tips:"Consejos",help_about:"Acerca de",
+ help_s:["<b>Proyecto y sitio</b>: tipo de instalación (aislada o conectada a la red), lugar e irradiación.","<b>Balance energético</b>: los aparatos, su potencia y sus horas de uso; Ku y Ks para la potencia demandada.","<b>Paneles</b>: potencia pico, número de módulos en serie y en paralelo.","<b>Baterías</b>: capacidad según la autonomía y la profundidad de descarga.","<b>Regulador e inversor</b>, luego <b>Cables</b>: secciones y caídas de tensión.","<b>Protecciones</b>: fusibles, seccionamiento, interruptores automáticos, descargadores, diferencial y puesta a tierra.","<b>Documentación técnica</b> para elegir el material y luego la <b>Síntesis</b> para imprimir."],
+ help_t:["Cada resultado muestra su fórmula con los valores: el alumno puede rehacer el cálculo.","Para empezar rápido: «Ejemplos» en la pestaña Proyecto y sitio.","Guardar crea un archivo .solarduo para abrirlo más tarde; Imprimir / PDF imprime la síntesis.","⚙ Ajustes: tema, colores, tamaño del texto, botones en relieve.","F1 abre esta ayuda; Esc cierra las ventanas."],
+ upd_msg:"Hay una nueva versión de Solar Duo disponible: {v}.",upd_dl:"Descargar",
+ upd_title:"Actualización disponible",upd_sub:"Versión {v}: usted tiene la versión {c}.",upd_install:"Instalar ahora",upd_later:"Más tarde",
+ upd_skip:"Omitir esta versión",upd_site:"Ver en el sitio",upd_news:"Novedades",upd_dling:"Descargando… {p}",upd_launch:"El instalador se inicia; Solar Duo se cerrará.",
+ upd_opened:"El archivo se ha descargado y abierto. Siga la instalación y vuelva a abrir Solar Duo.",upd_mac:"El archivo se ha descargado: arrastre «Solar Duo» a la carpeta Aplicaciones para sustituir la versión anterior.",
+ upd_err:"La descarga ha fallado. Puede descargar la nueva versión desde el sitio.",upd_check:"Buscar actualizaciones",upd_none:"Solar Duo está actualizado (versión {v}).",upd_off:"No se puede conectar con GitHub. Compruebe la conexión a Internet.",
+ upd_auto:"Buscar actualizaciones al iniciar",
+ btn_settings:"Ajustes",set_title:"Ajustes",set_lang:"Idioma",set_preset:"Tema",set_text:"Tamaño del texto",set_round:"Esquinas",
+ set_acc:"Color principal (pestañas, marcas, botón Imprimir)",set_acc2:"Color secundario (resultados, botones activos)",
+ set_bg:"Fondo",set_panel:"Paneles",set_head:"Barra de pestañas",set_paper:"Papel de los esquemas",set_relief:"Botones en relieve",set_anim:"Animaciones",
+ set_reset:"Colores por defecto",set_close:"Cerrar",set_custom:"Color personalizado",set_colors:"Colores",
+ th_auto:"Automático",th_clair:"Claro",th_sombre:"Oscuro",th_ardoise:"Pizarra",th_nuit:"Azul noche",th_sable:"Arena",th_foret:"Bosque",th_contraste:"Alto contraste",th_ciel:"Cielo argentino",
+ o_ts_s:"Pequeño",o_ts_m:"Normal",o_ts_l:"Grande",o_r0:"Rectas",o_r1:"Redondeadas",o_r2:"Muy redondeadas",o_p_white:"Blanco",o_p_cream:"Crema",o_p_blue:"Calco azulado"
+});
 /* ---------- État ---------- */
 function defaults(){
   return {
@@ -1148,7 +1097,8 @@ function applyI18n(){
 function renderTabs(){
   const vis = visibleTabs();
   if (!vis.includes(tab)) tab = 0;
-  $("tabs").innerHTML = TAB_KEYS.map((k,i) => `<button data-tab="${i}" class="${i===tab?"on":""}" ${vis.includes(i)?"":"hidden"}><span class="n">${vis.indexOf(i)+1}</span>${t(k)}</button>`).join("");
+  $("tabs").innerHTML = TAB_KEYS.map((k,i) => `<button data-tab="${i}" class="${i===tab?"on":""}" ${vis.includes(i)?"":"hidden"}><span class="n">${vis.indexOf(i)+1}</span>${t(k)}</button>`).join("")
+    + `<button type="button" class="helptab" id="bHelp" title="${esc(t("help_title"))} (F1)"><span class="n">?</span>${esc(t("help_tab"))}</button>`;
   TAB_IDS.forEach((id,i) => $(id).classList.toggle("on", i===tab));
   document.querySelectorAll(".iso").forEach(el => el.style.display = S.mode==="isole" ? "" : "none");
   document.querySelectorAll(".grd").forEach(el => el.style.display = S.mode==="reseau" ? "" : "none");
@@ -1810,7 +1760,18 @@ function bind(){
   $("fOpen").addEventListener("change", e => { const f=e.target.files[0]; if(!f) return; const r=new FileReader();
     r.onload = () => loadProject(r.result); r.readAsText(f); e.target.value=""; });
   // application de bureau : fichier ouvert par double-clic, mise à jour disponible
-  if (window.solarDuoDesktop) { window.solarDuoDesktop.onOpen(loadProject); window.solarDuoDesktop.onUpdate(showUpdate); }
+  if (window.solarDuoDesktop) {
+    const d = window.solarDuoDesktop;
+    d.onOpen(loadProject);
+    if (d.onMenu) d.onMenu(m => { if (m === "check") checkUpdate(true); else if (m === "settings") settingsDialog(); else if (m === "help") helpDialog(); });
+    else if (d.onUpdate) d.onUpdate(showUpdate); // ancienne passerelle
+  }
+  // réglages et fenêtres
+  $("bSet").addEventListener("click", settingsDialog);
+  $("tabs").addEventListener("click", e => { if (e.target.closest("#bHelp")) helpDialog(); });
+  document.addEventListener("keydown", e => { if (e.key === "F1") { e.preventDefault(); helpDialog(); } });
+  document.querySelectorAll(".overlay").forEach(ov => ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-close]")) ov.classList.remove("open"); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open")); });
   const pr = () => { const old=tab; tab=SUM_TAB; renderTabs(); setTimeout(()=>{ window.print(); tab=old; renderTabs(); }, 50); };
   $("bPrint").addEventListener("click", pr); $("bPrint2").addEventListener("click", pr);
 }
@@ -1820,16 +1781,168 @@ function loadProject(txt){
   try { const o=JSON.parse(txt); if (!o || !Array.isArray(o.loads)) throw 0; S=Object.assign(defaults(), o); S.cab=Object.assign(defaults().cab, o.cab||{}); S.loads=S.loads.map(L0); applyModule(); tab=0; fillInputs(); renderTabs(); render(); }
   catch(_){ $("rSite").insertAdjacentHTML("beforebegin", msg("err", t("bad_file"))); }
 }
-function showUpdate(u){
-  if (!u || !u.version || $("updBar")) return;
-  const d=document.createElement("div"); d.id="updBar"; d.className="noprint";
-  d.style.cssText="position:sticky;top:0;z-index:50;background:#1d6fb8;color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px";
-  d.innerHTML=`<span>${esc(t("upd_msg").replace("{v}",u.version))}</span><a href="${esc(u.url)}" target="_blank" rel="noopener" style="color:#fff;font-weight:700;text-decoration:underline">${esc(t("upd_dl"))}</a><button type="button" style="background:none;border:1px solid #fff;color:#fff;border-radius:4px;cursor:pointer;padding:1px 8px" aria-label="×">×</button>`;
-  d.querySelector("button").onclick=()=>d.remove(); document.body.prepend(d);
+/* ---------- Réglages d'interface (thème, couleurs, relief) — mêmes choix que CÂBLE DUO ---------- */
+const ACCS  = ["#F6B40E","#f08c00","#e11d48","#c2410c","#7c3aed","#2563eb","#0891b2","#059669","#85340A"];
+const ACC2S = ["#3f7fb8","#1d4ed8","#0e7490","#047857","#7c3aed","#be185d","#b45309","#475569"];
+const THEMES = {
+  clair:{d:0}, sombre:{d:1},
+  ciel:{d:0,bg:"#e7f1fb",pan:"#ffffff",line:"#c6dbef",soft:"#f1f7fd",head:"#d9eaf8",fline:"#a9c6e2"},
+  ardoise:{d:1,bg:"#1e2329",pan:"#2a3038",ink:"#e8ecf0",mut:"#9aa5b1",line:"#3a434e",soft:"#323a44",head:"#14181d",field:"#20262d",fline:"#4a5562"},
+  nuit:{d:1,bg:"#0f1a2e",pan:"#16243d",ink:"#e6edf7",mut:"#93a4bd",line:"#2a3b57",soft:"#1d2d4a",head:"#0a1222",field:"#0d1729",fline:"#34496e"},
+  sable:{d:0,bg:"#efe8dc",pan:"#fbf8f2",ink:"#2b2418",mut:"#6f6452",line:"#ddd2bf",soft:"#f3ece0",head:"#f5eee2",fline:"#cbbda6"},
+  foret:{d:0,bg:"#e3ebe4",pan:"#f7faf7",ink:"#16241a",mut:"#56685a",line:"#c9d6cb",soft:"#edf3ee",head:"#edf3ee",fline:"#a9bdad"},
+  contraste:{d:0,bg:"#ffffff",pan:"#ffffff",ink:"#000000",mut:"#1a1a1a",line:"#000000",soft:"#f0f0f0",head:"#ffffff",fline:"#000000"}
+};
+const THEME_KEYS = ["bg","pan","ink","mut","line","soft","head","field","fline"];
+const UI_DEFAULT = { theme:"", acc:"#F6B40E", acc2:"#3f7fb8", relief:true, anim:true, autoUpd:true, ts:15, r:8, bg:"", pan:"", head:"", paper:"#ffffff" };
+let UI = Object.assign({}, UI_DEFAULT);
+try { const o = JSON.parse(localStorage.getItem("solarduo.ui") || "null"); if (o && typeof o === "object") UI = Object.assign({}, UI_DEFAULT, o); } catch(_){}
+function saveUI(){ try { localStorage.setItem("solarduo.ui", JSON.stringify(UI)); } catch(_){} }
+function onColor(hex){ // texte lisible sur une couleur : foncé sur clair, blanc sur foncé
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex||""); if (!m) return "#fff";
+  const n = parseInt(m[1],16), lin = c => { c/=255; return c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055,2.4); };
+  const L = 0.2126*lin(n>>16&255) + 0.7152*lin(n>>8&255) + 0.0722*lin(n&255);
+  return L > 0.36 ? "#2a1a00" : "#ffffff";
+}
+let themeSet = false;
+function applyUI(){
+  const R = document.documentElement, th = THEMES[UI.theme];
+  THEME_KEYS.forEach(k => R.style.removeProperty("--"+k));
+  if (th){ R.dataset.theme = th.d ? "dark" : "light"; themeSet = true; THEME_KEYS.forEach(k => { if (th[k]) R.style.setProperty("--"+k, th[k]); }); }
+  else if (themeSet){ delete R.dataset.theme; themeSet = false; }
+  if (UI.bg) R.style.setProperty("--bg", UI.bg);
+  if (UI.pan){ R.style.setProperty("--pan", UI.pan); R.style.setProperty("--soft", `color-mix(in srgb,${UI.pan} 92%,#888)`); }
+  if (UI.head) R.style.setProperty("--head", UI.head);
+  R.style.setProperty("--acc", UI.acc); R.style.setProperty("--on-acc", onColor(UI.acc));
+  R.style.setProperty("--acc2", UI.acc2); R.style.setProperty("--on-acc2", onColor(UI.acc2));
+  R.style.setProperty("--fs", UI.ts+"px"); R.style.setProperty("--r", UI.r+"px"); R.style.setProperty("--paper", UI.paper);
+  document.body.classList.toggle("relief", !!UI.relief);
+  document.body.classList.toggle("noanim", !UI.anim);
+}
+function openModal(title, html){ $("modalTitle").textContent = title; $("modalBody").innerHTML = html; $("modal").classList.add("open"); const f=$("modal").querySelector(".x"); if (f) f.focus(); }
+function closeModal(){ $("modal").classList.remove("open"); }
+function toast(m){ const el=$("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove("show"), 3200); }
+function themePreview(k){
+  if (!k) return `<span class="pv" style="background:linear-gradient(90deg,#f2f6fa 50%,#11161c 50%)"><i style="background:linear-gradient(90deg,#fff 50%,#161b21 50%)"></i><span><b style="background:#fff"></b><b style="background:#1a2027"></b></span></span>`;
+  const th = THEMES[k], dk = th.d;
+  const bg = th.bg || (dk?"#11161c":"#f2f6fa"), pan = th.pan || (dk?"#1a2027":"#fff"), head = th.head || (dk?"#161b21":"#fff"), line = th.line || (dk?"#313b46":"#d9e2ea");
+  return `<span class="pv" style="background:${bg}"><i style="background:${head};border-bottom:2px solid ${UI.acc}"></i><span><b style="background:${pan};border:1px solid ${line}"></b><b style="background:${UI.acc2}"></b></span></span>`;
+}
+function settingsDialog(){
+  // couleur réellement affichée (les variables du thème automatique ne sont résolues que sur les éléments)
+  const hex = (sel, prop) => { const el = document.querySelector(sel); const m = el && /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(el)[prop]); return m ? "#"+[m[1],m[2],m[3]].map(x => (+x).toString(16).padStart(2,"0")).join("") : "#ffffff"; };
+  const sw = (key, list) => list.map(c => `<button type="button" data-sw="${key}" data-c="${c}" class="${UI[key]===c?"on":""}" style="background:${c}" aria-label="${c}"></button>`).join("")
+    + `<input type="color" data-swc="${key}" value="${UI[key]}" aria-label="${esc(t("set_custom"))}" title="${esc(t("set_custom"))}">`;
+  const o = (v, label, cur) => `<option value="${v}"${String(v)===String(cur)?" selected":""}>${esc(label)}</option>`;
+  openModal(t("set_title"), `
+    <div class="sgrid"><label><span>${esc(t("set_lang"))}</span><select id="sLang">${[["fr","Français"],["en","English"],["es","Español"]].map(([k,n])=>o(k,n,lang)).join("")}</select></label>
+      <label><span>${esc(t("set_text"))}</span><select id="sTs">${o(14,t("o_ts_s"),UI.ts)}${o(15,t("o_ts_m"),UI.ts)}${o(17,t("o_ts_l"),UI.ts)}</select></label></div>
+    <div class="slab"><span>${esc(t("set_preset"))}</span></div>
+    <div class="themes">${[""].concat(Object.keys(THEMES)).map(k => `<button type="button" data-th="${k}" class="${UI.theme===k?"on":""}">${themePreview(k)}${esc(t(k?"th_"+k:"th_auto"))}</button>`).join("")}</div>
+    <div class="slab"><span>${esc(t("set_acc"))}</span><span class="sw">${sw("acc", ACCS)}</span></div>
+    <div class="slab"><span>${esc(t("set_acc2"))}</span><span class="sw">${sw("acc2", ACC2S)}</span></div>
+    <div class="sgrid">
+      <label><span>${esc(t("set_bg"))}</span><input type="color" id="sBg" value="${UI.bg || hex("body","backgroundColor")}"></label>
+      <label><span>${esc(t("set_panel"))}</span><input type="color" id="sPan" value="${UI.pan || hex("main .card","backgroundColor")}"></label>
+      <label><span>${esc(t("set_head"))}</span><input type="color" id="sHead" value="${UI.head || hex("body > nav","backgroundColor")}"></label>
+      <label><span>${esc(t("set_paper"))}</span><select id="sPaper">${o("#ffffff",t("o_p_white"),UI.paper)}${o("#fbf6e9",t("o_p_cream"),UI.paper)}${o("#eef4fb",t("o_p_blue"),UI.paper)}</select></label>
+      <label><span>${esc(t("set_round"))}</span><select id="sR">${o(3,t("o_r0"),UI.r)}${o(8,t("o_r1"),UI.r)}${o(14,t("o_r2"),UI.r)}</select></label>
+      <span></span>
+      <label class="chk"><input type="checkbox" id="sRel" ${UI.relief?"checked":""}> ${esc(t("set_relief"))}</label>
+      <label class="chk"><input type="checkbox" id="sAnim" ${UI.anim?"checked":""}> ${esc(t("set_anim"))}</label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sUpd" ${UI.autoUpd?"checked":""}> ${esc(t("upd_auto"))}</label>
+    </div>
+    <div class="row2"><button class="btn" type="button" id="sCheck">↻ ${esc(t("upd_check"))}</button><button class="btn" type="button" id="sReset">${esc(t("set_reset"))}</button><button class="btn gold" type="button" data-close>${esc(t("set_close"))}</button></div>`);
+  const B = $("modalBody");
+  const re = full => { applyUI(); saveUI(); if (full) settingsDialog(); };
+  $("sLang").onchange = e => { lang = e.target.value; try{localStorage.setItem("solarduo.lang",lang);}catch(_){} applyI18n(); fillInputs(); renderTabs(); render(); settingsDialog(); };
+  $("sTs").onchange = e => { UI.ts = +e.target.value; re(); };
+  $("sR").onchange = e => { UI.r = +e.target.value; re(); };
+  $("sPaper").onchange = e => { UI.paper = e.target.value; re(); };
+  $("sRel").onchange = e => { UI.relief = e.target.checked; re(); };
+  $("sAnim").onchange = e => { UI.anim = e.target.checked; re(); };
+  $("sUpd").onchange = e => { UI.autoUpd = e.target.checked; re(); };
+  [["sBg","bg"],["sPan","pan"],["sHead","head"]].forEach(([id,k]) => $(id).addEventListener("input", e => { UI[k]=e.target.value; clearTimeout(re.h); re.h=setTimeout(()=>re(),100); }));
+  B.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { UI.theme = b.dataset.th; UI.bg = UI.pan = UI.head = ""; re(true); });
+  B.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { UI[b.dataset.sw] = b.dataset.c; re(true); });
+  B.querySelectorAll("[data-swc]").forEach(inp => inp.addEventListener("input", e => { UI[inp.dataset.swc] = e.target.value; clearTimeout(re.h); re.h=setTimeout(()=>re(),120); }));
+  $("sReset").onclick = () => { const keep = {autoUpd:UI.autoUpd}; UI = Object.assign({}, UI_DEFAULT, keep); re(true); };
+  $("sCheck").onclick = () => { closeModal(); checkUpdate(true); };
+}
+
+/* ---------- Aide ---------- */
+function helpDialog(){
+  const tl = k => { const v = I18N[lang][k] || I18N.fr[k]; return Array.isArray(v) ? v : []; };
+  const notice = `https://deltapassion.github.io/Solar-Duo/notice/index.html?lang=${lang}`;
+  openModal(t("help_title"), `
+    <div class="row2" style="justify-content:flex-start;margin:0 0 12px"><a class="btn gold" href="${notice}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">📖 ${esc(t("help_notice"))}</a>
+      <a class="btn" href="https://deltapassion.github.io/Solar-Duo/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">🌐 ${esc(t("help_site"))}</a></div>
+    <h3 class="hh">${esc(t("help_steps"))}</h3><ol class="hlist">${tl("help_s").map(x => `<li>${x}</li>`).join("")}</ol>
+    <h3 class="hh">${esc(t("help_tips"))}</h3><ul class="hlist">${tl("help_t").map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <h3 class="hh">${esc(t("help_about"))}</h3><p class="hint" style="margin-top:0">Solar Duo v${VERSION} — ${esc(t("credit"))} · ${esc(t("license"))}</p>
+    <div class="row2"><button class="btn" type="button" id="hCheck">↻ ${esc(t("upd_check"))}</button><button class="btn gold" type="button" data-close>${esc(t("set_close"))}</button></div>`);
+  $("hCheck").onclick = () => { closeModal(); checkUpdate(true); };
+}
+
+/* ---------- Mise à jour : recherche au démarrage, installation proposée ---------- */
+const UPD_REPO = "Deltapassion/Solar-Duo", UPD_SITE = "https://deltapassion.github.io/Solar-Duo/";
+const DESK = () => window.solarDuoDesktop || null;
+function isNewer(a, b){ const pa=String(a).split(".").map(n=>parseInt(n,10)||0), pb=String(b).split(".").map(n=>parseInt(n,10)||0); for (let i=0;i<3;i++){ if ((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)>(pb[i]||0); } return false; }
+function plainNotes(md){ return String(md||"").replace(/\r/g,"").split(/\n(?=## )/)[0].replace(/^#+\s*/gm,"").replace(/\*\*(.+?)\*\*/g,"$1").replace(/`([^`]+)`/g,"$1").replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/^\|.*\|$/gm,"").replace(/\n{3,}/g,"\n\n").trim().slice(0, 1800); }
+async function fetchLatest(){ // version en ligne ou fichier ouvert à la main
+  const r = await fetch(`https://api.github.com/repos/${UPD_REPO}/releases/latest`, {headers:{Accept:"application/vnd.github+json"}});
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  return { current: VERSION, latest: String(j.tag_name||"").replace(/^v/i,""), notes: j.body||"", url: UPD_SITE+"#telecharger", asset: null };
+}
+async function checkUpdate(manual){
+  const d = DESK();
+  // la version en ligne est toujours la dernière : rien à chercher, sauf demande
+  if (!manual && !d && /^https?:/.test(location.protocol)) return;
+  let info = null;
+  try { info = d && d.check ? await d.check() : await fetchLatest(); }
+  catch(_){ info = null; }
+  if (!info || !info.latest){ if (manual) toast(t("upd_off")); return; }
+  if (!isNewer(info.latest, info.current || VERSION)){ if (manual) toast(t("upd_none").replace("{v}", info.current || VERSION)); return; }
+  let skip = null; try { skip = localStorage.getItem("solarduo.skip"); } catch(_){}
+  if (!manual && skip === info.latest) return;
+  showUpdate(info);
+}
+function showUpdate(info){
+  // ancienne passerelle (v1.0.0) : { version, url }
+  if (info && info.version && !info.latest) info = { latest: info.version, current: VERSION, url: info.url, notes: "", asset: null };
+  const d = DESK(), canInstall = !!(d && d.install && info.asset);
+  $("updSub").textContent = t("upd_sub").replace("{v}", info.latest).replace("{c}", info.current || VERSION);
+  $("updNews").textContent = plainNotes(info.notes);
+  $("updSt").textContent = ""; $("updSt").classList.remove("err"); $("updBar2").style.display = "none"; $("updBar2").firstElementChild.style.width = "0";
+  const btns = [];
+  if (canInstall) btns.push(`<button class="btn gold" type="button" id="uGo">⬇ ${esc(t("upd_install"))}</button>`);
+  btns.push(`<a class="btn${canInstall?"":" gold"}" id="uSite" href="${esc(info.url || UPD_SITE)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">${esc(canInstall ? t("upd_site") : t("upd_dl"))}</a>`);
+  btns.push(`<button class="btn" type="button" id="uSkip">${esc(t("upd_skip"))}</button>`, `<button class="btn" type="button" id="uLater">${esc(t("upd_later"))}</button>`);
+  $("updBtns").innerHTML = btns.join("");
+  $("upd").classList.add("open");
+  $("uLater").onclick = () => $("upd").classList.remove("open");
+  $("uSkip").onclick = () => { try{ localStorage.setItem("solarduo.skip", info.latest); }catch(_){} $("upd").classList.remove("open"); };
+  if (canInstall) $("uGo").onclick = async () => {
+    $("updBtns").querySelectorAll("button").forEach(b => b.disabled = true);
+    const bar = $("updBar2"), st = $("updSt"); bar.style.display = "block";
+    const off = d.onProgress ? d.onProgress(p => { const pc = p.total ? Math.round(p.received*100/p.total) : 0; bar.firstElementChild.style.width = pc+"%"; st.textContent = t("upd_dling").replace("{p}", p.total ? pc+" %" : Math.round(p.received/1048576)+" Mo"); }) : null;
+    try {
+      const r = await d.install();
+      bar.firstElementChild.style.width = "100%";
+      st.textContent = t(r && r.done === "launch" ? "upd_launch" : r && r.done === "mac" ? "upd_mac" : "upd_opened");
+      $("uLater").disabled = false; $("uLater").textContent = t("set_close");
+    } catch(_){
+      st.textContent = t("upd_err"); st.classList.add("err");
+      $("updBtns").querySelectorAll("button").forEach(b => b.disabled = false);
+    }
+    if (typeof off === "function") off();
+  };
 }
 /* ---------- Démarrage ---------- */
 try { const q = new URLSearchParams(location.search).get("lang"); if (q && I18N[q]) { lang = q; } else { const l = localStorage.getItem("solarduo.lang"); if (l && I18N[l]) lang = l; else { const n=(navigator.language||"fr").slice(0,2); lang = I18N[n] ? n : "en"; } } } catch(_){}
-applyI18n(); fillInputs(); bind(); renderTabs(); render();
+applyUI(); applyI18n(); fillInputs(); bind(); renderTabs(); render();
+if (UI.autoUpd) setTimeout(() => checkUpdate(false), 2500);
 </script>
 </body>
 </html>

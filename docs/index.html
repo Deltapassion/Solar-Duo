@@ -186,11 +186,154 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
 .vidlangs a:hover{border-color:var(--celeste)}
 .vidlangs a[aria-current="true"]{border-color:var(--celeste);background:var(--sky-deep);color:#fff}
 @media (max-width:600px){.vid .play{width:64px;height:64px}.vid .play svg{width:26px;height:26px}}
+
+/* ================= v1.1 : page animée et carrousel des logiciels DUO ================= */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,var(--sun),var(--red));box-shadow:0 0 10px rgba(246,180,14,.6);pointer-events:none}
+.hero{background:#0b1a2a;z-index:50}
+.hero nav{position:fixed;top:0;left:0;right:0;z-index:40;transition:background .35s,box-shadow .35s,padding .35s}
+.hero nav.solid{background:rgba(9,16,26,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.35);padding-top:10px;padding-bottom:10px}
+.hero .inner{padding-top:96px}
+.slides{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.slide{position:absolute;inset:-3%;background:center 45%/cover no-repeat;opacity:0;transition:opacity 1.6s ease}
+.slide.on{opacity:1;animation:kb 15s ease-out forwards}
+@keyframes kb{from{transform:scale(1.13) translate3d(1.2%,.8%,0)}to{transform:scale(1.02) translate3d(0,0,0)}}
+#dust{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.sdots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:7px;z-index:2}
+.sdots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer;transition:width .3s,background .3s}
+.sdots button.on{width:26px;border-radius:6px;background:var(--sun)}
+.photo-credit{transition:opacity .45s}
+h1 > span{display:inline-block;white-space:nowrap}
+h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg);filter:blur(6px);animation:chin .75s cubic-bezier(.2,.8,.2,1.2) forwards}
+@keyframes chin{to{opacity:1;transform:none;filter:none}}
+.title img{animation:sunrise 1.3s cubic-bezier(.2,.8,.3,1.15) both,floaty 6s ease-in-out 1.3s infinite}
+@keyframes sunrise{from{opacity:0;transform:translateY(40px) scale(.6) rotate(-50deg)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0);filter:drop-shadow(0 6px 18px rgba(0,0,0,.35)) drop-shadow(0 0 0 rgba(246,180,14,0))}50%{transform:translateY(-7px);filter:drop-shadow(0 10px 22px rgba(0,0,0,.3)) drop-shadow(0 0 26px rgba(246,180,14,.55))}}
+.rot{margin:0 0 14px;font-size:clamp(17px,2.3vw,24px);font-weight:700;color:#ffd968;min-height:1.4em;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.rot::before{content:"☀ ";color:var(--sun)}
+.rot .cur{display:inline-block;width:2px;height:1em;margin-inline-start:3px;vertical-align:-.12em;background:#ffd968;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero .icons{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:18px}
+.hero .icons .lbl{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#dbe7f2;margin-inline-end:4px}
+.hero .icons a{width:42px;height:42px;border-radius:11px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.2);transition:transform .25s;opacity:0;animation:icin .6s forwards}
+.hero .icons a.me{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px var(--sun)}
+.hero .icons a:hover{transform:translateY(-4px) scale(1.1)}
+.hero .icons img{width:100%;height:100%}
+@keyframes icin{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
+.btn.primary.pulse{animation:pulse 2.6s ease-in-out 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 0 rgba(246,180,14,.55)}60%{box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 14px rgba(246,180,14,0)}}
+/* bandeau de chiffres */
+.stats{background:linear-gradient(90deg,#0f2236,#14283f 50%,#1d2a1c);border-bottom:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:22px clamp(16px,5vw,64px)}
+.st{text-align:center}
+.st b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(30px,4.5vw,46px);line-height:1;color:var(--sun);font-variant-numeric:tabular-nums}
+.st span{display:block;margin-top:6px;font-size:14px;color:#c6d3e0}
+/* apparitions au défilement */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+/* cartes vivantes */
+#fonctions .card{transition:transform .3s,box-shadow .3s,border-color .3s,opacity .7s ease}
+#fonctions .card:hover{transform:translateY(-5px);border-color:rgba(246,180,14,.55);box-shadow:0 16px 36px rgba(0,0,0,.4)}
+#fonctions .card .ic{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#fonctions .card:hover .ic{transform:scale(1.15) rotate(-8deg)}
+.shots figure{transition:transform .35s,box-shadow .35s,opacity .7s ease}
+.shots figure:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.dlc{transition:background .2s,transform .25s,box-shadow .25s,opacity .7s ease}
+.dlc:hover{transform:translateY(-3px)}
+/* carrousel */
+/* ---------- carrousel 3D avec reflet */
+.car3d{position:relative;color:#fff;overflow:hidden;isolation:isolate;padding-bottom:46px;
+ background:radial-gradient(1100px 520px at 50% 22%,#2a3c66 0%,#101a33 52%,#05080f 100%)}
+.car3d::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(600px 260px at 50% 0%,rgba(246,180,14,.18),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 80px)}
+.car3d .sub{color:#c4cfe0}
+.c3{--cw:500px;--ch:340px;position:relative;height:calc(var(--ch)*1.5 + 40px);margin-top:6px;outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}
+.c3.drag{cursor:grabbing}
+.c3,.c3-dots{direction:ltr}
+.c3-cap{unicode-bidi:plaintext}
+.c3:focus-visible{box-shadow:inset 0 0 0 2px rgba(246,180,14,.6)}
+.c3-scene{position:absolute;left:50%;top:30px;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw) / -2);transform-style:preserve-3d}
+.c3-ring{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.c3-card{position:absolute;inset:0;margin:0;transform-style:preserve-3d}
+.c3-face,.c3-refl{position:absolute;left:0;right:0;height:100%;border-radius:12px;overflow:hidden;background:#eef0f3;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.c3-face{top:0;box-shadow:0 22px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .4s}
+.c3-card.front .c3-face{box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 2px rgba(246,180,14,.75),0 0 40px rgba(246,180,14,.25)}
+.c3-refl{top:100%;margin-top:8px;transform:scaleY(-1);opacity:.38;pointer-events:none;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 52%,rgba(0,0,0,.95) 100%);mask-image:linear-gradient(to bottom,transparent 52%,rgba(0,0,0,.95) 100%)}
+.c3-bar{flex:none;height:24px;display:flex;align-items:center;gap:6px;padding:0 10px;background:linear-gradient(#24272e,#17191e);font:600 11px/1 system-ui,sans-serif;color:#c9ced8;letter-spacing:.04em}
+.c3-bar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.c3-bar i:nth-child(2){background:#febc2e}.c3-bar i:nth-child(3){background:#28c840}
+.c3-bar span{margin-inline-start:8px}
+.c3-shot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff}
+.c3-shot img{max-width:100%;max-height:100%;object-fit:contain;display:block;pointer-events:none}
+.c3-back{position:absolute;left:0;right:0;top:0;height:100%;border-radius:12px;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ background:linear-gradient(160deg,#22304f,#0b1020 70%);box-shadow:0 0 0 1px rgba(246,180,14,.35),0 20px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+ color:#f6b40e;font:800 clamp(14px,2vw,22px)/1 system-ui,sans-serif;letter-spacing:.1em}
+.c3-back img{width:24%;border-radius:20%;opacity:.9}
+.c3-brefl{top:100%;margin-top:8px;transform:rotateY(180deg) scaleY(-1);opacity:.3;pointer-events:none;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 52%,rgba(0,0,0,.95) 100%);mask-image:linear-gradient(to bottom,transparent 52%,rgba(0,0,0,.95) 100%)}
+.c3-dim{position:absolute;inset:0;background:#05080f;opacity:0;pointer-events:none}
+.c3-floor{position:absolute;left:50%;top:calc(30px + var(--ch) + 4px);width:min(1400px,170%);height:calc(var(--ch) * .7);transform:translateX(-50%);pointer-events:none;
+ background:radial-gradient(50% 60% at 50% 0%,rgba(150,180,255,.16),transparent 70%);border-top:1px solid rgba(255,255,255,.07)}
+.c3-nav{position:absolute;top:calc(30px + var(--ch) / 2);transform:translateY(-50%);z-index:5;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+ background:rgba(10,16,32,.55);backdrop-filter:blur(6px);color:#fff;font-size:30px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
+.c3-nav:hover{background:rgba(215,38,30,.85);transform:translateY(-50%) scale(1.08)}
+.c3-nav.prev{left:clamp(8px,4vw,60px)}.c3-nav.next{right:clamp(8px,4vw,60px)}
+.c3-under{text-align:center;position:relative;margin-top:-6px}
+.c3-cap{min-height:1.6em;margin:0 0 12px;font-size:19px;font-weight:700;opacity:0;transform:translateY(6px)}
+.c3-cap.on{opacity:1;transform:none;transition:opacity .5s,transform .5s}
+.c3-dots{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.c3-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.3);cursor:pointer;transition:width .3s,background .3s}
+.c3-dots button.on{width:28px;border-radius:6px;background:#f6b40e}
+.c3-hint{margin:14px 0 0;font-size:13px;color:#93a1b8}
+@media (max-width:640px){.c3-nav{width:42px;height:42px;font-size:24px}.c3-cap{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.c3-cap.on{transition:none}}
+
+.car3d .sub{max-width:none}
+.c3-card .c3-bar img{width:16px;height:16px;border-radius:4px;margin-inline-start:6px}
+.c3-badge{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:14px;background:rgba(8,12,24,.78);backdrop-filter:blur(6px);color:#fff;font:800 clamp(13px,1.6vw,18px)/1.1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.c3-badge img{width:clamp(30px,4vw,44px);height:clamp(30px,4vw,44px);border-radius:10px}
+.c3-shot{position:relative}
+.c3-shot img.shot{width:100%;height:100%;object-fit:cover;object-position:top left;max-width:none;max-height:none}
+.c3-scene{transform-style:preserve-3d}
+.c3-ring{transform:none!important}
+.c3-card{transition:none;will-change:transform,opacity}
+.c3-card .c3-face,.c3-card .c3-refl{backface-visibility:visible;-webkit-backface-visibility:visible}
+.c3-card.photo .c3-shot img.shot{object-position:center}
+.c3-credit{position:absolute;right:10px;bottom:8px;font:600 10px/1 system-ui,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.apanel{margin:18px auto 0;max-width:900px;padding:22px 24px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-top:4px solid var(--ac,#f6b40e);backdrop-filter:blur(8px);color:#fff;transition:opacity .35s,transform .35s}
+.apanel.fade{opacity:0;transform:translateY(8px)}
+.ap-head{display:flex;gap:16px;align-items:center}
+.ap-icon{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 22px rgba(0,0,0,.45);flex:none}
+.ap-head h3{margin:2px 0;font-size:clamp(22px,3vw,30px);letter-spacing:.02em}
+.ap-fam{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sun)}
+.ap-desc{margin:12px 0 14px;font-size:16.5px;line-height:1.55;color:#dfe6f2}
+.ap-btns{display:flex;flex-wrap:wrap;gap:10px}
+.ap-btns .btn{font-size:14.5px;padding:10px 16px}
+.ap-btns .btn[hidden]{display:none}
+#lb{position:fixed;inset:0;z-index:90;background:rgba(3,6,12,.88);display:none;align-items:center;justify-content:center;padding:4vw;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+/* pied de page : toute la suite */
+.footapps{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;margin:4px 0 6px}
+.footapps a{display:inline-flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 4px;font-size:13.5px;transition:border-color .2s,transform .2s}
+.footapps a:hover{border-color:var(--sun);transform:translateY(-2px)}
+.footapps img{width:24px;height:24px;border-radius:7px}
+.footapps a.all{padding:4px 12px;border-color:rgba(246,180,14,.5);color:var(--sun)}
+@media (max-width:720px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .icons a{width:36px;height:36px}}
+@media (max-width:640px){.ap-head{flex-direction:row}.apanel{padding:16px}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.slide.on,h1 .ch,.title img,.hero .icons a,.btn.primary.pulse,.rot .cur{animation:none!important;opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
 
-<header class="hero">
+<div id="prog"></div>
+<header class="hero" id="top">
+  <div class="slides">
+    <div class="slide" data-c="Payolle, Hautes-Pyrénées" style="background-image:url('img/payolle.jpg')"></div>
+    <div class="slide" data-c="Lac de Génos-Loudenvielle · Patrick LEVERGER" style="background-image:url('img/deltaplane.jpg')"></div>
+    <div class="slide" data-c="Pic du Midi de Bigorre" style="background-image:url('https://deltapassion.github.io/pic-du-midi.jpg')"></div>
+    <div class="slide" data-c="Pyrénées" style="background-image:url('https://deltapassion.github.io/pyrenees.jpg')"></div>
+  </div>
+  <canvas id="dust"></canvas>
   <nav>
     <a class="brand" href="#"><img src="img/icon.png" alt=""><span><span class="s">SOLAR</span> DUO</span></a>
     <a class="l" href="#fonctions"><span data-i="nf">Fonctions</span></a>
@@ -198,9 +341,9 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
     <a class="l" href="#methode"><span data-i="nm">Méthode</span></a>
     <a class="l l2" href="#captures"><span data-i="nc">Captures</span></a>
     <a class="l" href="#telecharger"><span data-i="nt">Télécharger</span></a>
+    <a class="l l2" href="#suite"><span data-s="n_apps">Les logiciels</span></a>
     <a class="l" id="navApp" href="app/"><span data-i="no">En ligne</span></a>
     <a class="l" id="navNotice" href="notice/index.html"><span data-i="nn">Notice</span></a>
-    <a class="l l2" href="https://github.com/Deltapassion/Solar-Duo">GitHub</a>
     <select id="lang" class="langsel" aria-label="Langue / Language">
       <option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="pt">🇵🇹 Português</option>
       <option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="el">🇬🇷 Ελληνικά</option><option value="zh">🇨🇳 中文</option>
@@ -209,22 +352,31 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
     <a class="give" href="https://ko-fi.com/djlatinjazz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4h2c.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21Z"/></svg><span><span data-i="don">Faire un don</span></span></a>
   </nav>
   <div class="inner">
-    <span class="kicker"><span data-i="kick">Version 1.0.0 · Logiciel libre · Windows · macOS · Linux · en ligne</span></span>
+    <span class="kicker"><span data-i="kick">Version 1.1.0 · Logiciel libre · Windows · macOS · Linux · en ligne</span></span>
     <div class="title"><img src="img/solar-duo-logo.png" alt=""><h1><span class="s">SOLAR</span> <span class="d">DUO</span></h1></div>
+    <p class="rot" aria-hidden="true"><span id="rotT"></span><span class="cur"></span></p>
     <p class="lead"><span data-i="lead">Dimensionner une installation photovoltaïque, en site isolé avec batteries ou raccordée au réseau : bilan énergétique, panneaux, batteries, régulateur, onduleur, câbles et protections, avec le schéma et la mise à la terre. Pensé pour la classe, gratuit pour tous.</span></p>
     <div class="btns">
-      <a class="btn primary" id="heroDl" href="#telecharger">
+      <a class="btn primary pulse" id="heroDl" href="#telecharger">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
         <span class="dltxt">Télécharger</span>
       </a>
       <a class="btn ghost" id="heroApp" href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span data-i="online">Utiliser en ligne</span></a>
       <a class="btn ghost" href="#video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span data-i="watch">Voir la vidéo</span></a>
-      <a class="btn ghost l2b" href="https://github.com/Deltapassion/Solar-Duo"><span data-i="code">Voir le code sur GitHub</span></a>
     </div>
     <p class="osnote" id="heroNote"><a href="#telecharger">Toutes les versions : Windows, macOS, Linux</a></p>
+    <div class="icons" id="heroIcons"><a class="lbl" href="#suite" style="width:auto;height:auto;box-shadow:none;border-radius:0;opacity:1;animation:none;color:#dbe7f2;text-decoration:none"><span data-s="a_h">Les logiciels DUO</span> ›</a></div>
   </div>
+  <div class="sdots" id="sdots"></div>
   <span class="photo-credit">Payolle, Hautes-Pyrénées</span>
 </header>
+
+<div class="stats"><div class="wrap">
+  <div class="st"><b data-n="12">12</b><span data-s="st1">langues</span></div>
+  <div class="st"><b data-n="5">5</b><span data-s="st_os">systèmes</span></div>
+  <div class="st"><b data-n="7">7</b><span data-s="st_apps">logiciels</span></div>
+  <div class="st"><b data-n="0">0</b><span data-s="st4">€ — gratuit, sans compte</span></div>
+</div></div>
 
 <section id="fonctions">
   <div class="wrap">
@@ -349,6 +501,26 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
   </div>
 </section>
 
+<section id="suite" class="car3d"><div class="wrap"><h2><span data-s="a_h">Les logiciels DUO</span></h2><p class="sub"><span data-s="a_sub">Faites défiler les logiciels : chacun se présente, avec son lien de téléchargement.</span></p></div>
+  <div class="c3" id="c3" tabindex="0" role="region" aria-label="DUO">
+    <div class="c3-scene"><div class="c3-ring" id="c3ring"></div></div>
+    <div class="c3-floor"></div>
+    <button class="c3-nav prev" id="c3prev" type="button" aria-label="‹">‹</button><button class="c3-nav next" id="c3next" type="button" aria-label="›">›</button>
+  </div>
+  <div class="wrap c3-under"><div class="c3-dots" id="c3dots"></div><p class="c3-hint"><span data-s="c_hint">Faites glisser · cliquez sur un logiciel pour l'amener au centre</span></p></div>
+  <div class="wrap"><article class="apanel" id="apanel" aria-live="polite">
+    <div class="ap-head"><img class="ap-icon" id="apIcon" alt=""><div><span class="ap-fam" id="apFam"></span><h3 id="apName"></h3></div></div>
+    <p class="ap-desc" id="apDesc"></p>
+    <div class="ap-btns">
+      <a class="btn primary" id="apDl" href="#telecharger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span data-i="nt">Télécharger</span></a>
+      <a class="btn ghost" id="apSite" href="#" rel="noopener">🌐 <span data-s="b_site">Le site</span></a>
+      <a class="btn ghost" id="apVideo" href="#" target="_blank" rel="noopener">▶ <span data-s="b_video">Vidéo</span></a>
+      <a class="btn ghost" href="https://deltapassion.github.io/#telecharger">◎ <span data-s="b_all">Tout télécharger</span></a>
+    </div>
+  </article></div>
+</section>
+<div id="lb"><img alt=""></div>
+
 <section id="soutenir" style="padding-top:clamp(40px,6vw,72px)">
   <div class="wrap">
     <div class="support">
@@ -363,10 +535,6 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
         <a class="btn soft" href="https://github.com/Deltapassion/Solar-Duo/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 11v9M9 4l1.5 3M15 4l-1.5 3M3 12h4M17 12h4M4 18l3.5-2M20 18l-3.5-2M4 7l3.5 2M20 7l-3.5 2"/></svg><span><span data-i="bug">Signaler un bug</span></span></a>
       </div>
     </div>
-    <div class="others"><span data-i="oth">Du même auteur :</span>
-      <a href="https://deltapassion.github.io/PDF-DUO/">PDF DUO</a>
-      <a href="https://deltapassion.github.io/Platine-Duo/">Platine DUO</a>
-    </div>
   </div>
 </section>
 
@@ -374,6 +542,7 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
   <div class="wrap">
     <span><span data-i="ft1">Solar Duo — Jacques Branas, en collaboration avec Claude.ai · Licence GNU GPL v3</span></span>
     <span><span data-i="ft2">Contact :</span> <a href="mailto:deltapassion@gmx.com">deltapassion@gmx.com</a></span>
+    <div class="footapps" id="footApps"></div>
     <p><span data-i="ft3">Les résultats sont une aide au dimensionnement : vérifiez les fiches techniques à jour des fabricants et les textes en vigueur avant toute réalisation.</span></p>
   </div>
 </footer>
@@ -464,6 +633,7 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
     store("solarduo-site-lang", l);
     vidLang(l === "fr" ? "fr" : "en");
     render();
+    document.dispatchEvent(new CustomEvent("sitelang", { detail: l }));
   }
   function firstLang(){
     var q = new URLSearchParams(location.search).get("lang"); if (LANGS.indexOf(q) >= 0) return q;
@@ -499,6 +669,8 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
   });
 })();
 </script>
+<script src="suite-duo.js"></script>
+<script src="site-anim.js"></script>
 <script data-goatcounter="https://deltapassion.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

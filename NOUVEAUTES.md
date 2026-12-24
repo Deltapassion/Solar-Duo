@@ -1,3 +1,11 @@
+## Solar Duo 1.1.0 — nouveau design
+
+- **Réglages** (bouton ⚙ ou menu Affichage › Réglages, Ctrl+,) : thème automatique, clair, sombre, ciel d'Argentine, ardoise, bleu nuit, sable, forêt ou contraste élevé ; couleur principale et couleur secondaire (pastilles ou couleur personnalisée) ; fond, panneaux et barre des onglets ; papier des schémas ; taille du texte ; coins ; comme dans CÂBLE DUO et LUX DUO.
+- **Boutons en relief** (option activée par défaut) et animations légères : changement d'onglet, résultats, soleil de l'en-tête ; les animations se coupent dans les Réglages.
+- **Mise à jour au démarrage** : Solar Duo cherche une nouvelle version sur GitHub et propose de l'installer. Windows : l'installeur se télécharge et se lance ; Linux AppImage : la nouvelle version remplace l'ancienne et redémarre ; Mac, .deb et versions portables : le fichier est téléchargé et ouvert. L'option se décoche dans les Réglages ; « Ignorer cette version » est possible.
+- Les schémas restent dessinés sur fond papier, même en thème sombre ; l'impression reste en clair.
+- **Site** : page d'accueil animée (diaporama des Pyrénées, titre animé, apparitions au défilement, compteurs) et carrousel des logiciels DUO avec les liens vers toute la suite.
+
 ## Solar Duo 1.0.0 — première version
 
 Dimensionnement d'installations photovoltaïques, en site isolé (avec batteries) ou raccordé au réseau, pour la classe comme pour un projet réel.

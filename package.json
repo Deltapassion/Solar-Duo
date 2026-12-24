@@ -1,7 +1,7 @@
 {
   "name": "solar-duo",
   "productName": "Solar Duo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dimensionnement d'installations photovoltaïques (sites isolés et raccordés au réseau)",
   "main": "main.js",
   "author": "Jacques Branas <deltapassion@users.noreply.github.com>",
