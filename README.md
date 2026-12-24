@@ -21,7 +21,8 @@ Conçu pour les classes de lycée professionnel (bac pro MELEC, CIEL, 2nde MTNE)
 - Protections Legrand, Schneider, ABB ; schéma unifilaire avec la mise à la terre
 - Catalogue technique avec liens vers les fiches des fabricants
 - Exemples corrigés : phare de la Caravelle, pavillon F4 à Tarbes, ombrière
-- Impression / PDF, enregistrement des projets, français / anglais / espagnol
+- Impression / PDF, enregistrement des projets, 12 langues (français, anglais, espagnol, portugais, allemand, italien, grec, albanais, ukrainien, russe, arabe, chinois) et loupe de traduction
+- Ensoleillement : villes françaises, capitales des pays des 12 langues, recherche d'une ville (NASA POWER, Open-Meteo)
 
 ## Organisation du dépôt
 

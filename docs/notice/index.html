@@ -86,10 +86,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 <script src="notice-text.js"></script>
 <script>
 (function(){
-  var N = window.NOTICE, IMG = window.NOTICE_IMG, LANGS = Object.keys(N), APP = ["fr","en","es"], lang = "fr";
+  var N = window.NOTICE, IMG = window.NOTICE_IMG, LANGS = Object.keys(N), lang = "fr";
   function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+  document.addEventListener("error", function(e){ if (e.target.tagName === "IMG" && /captures\/(?!en-)[a-z]{2}-/.test(e.target.src)) e.target.src = e.target.src.replace(/captures\/[a-z]{2}-/, "captures/en-"); }, true); // capture absente : version anglaise
   function render(){
-    var d = N[lang], shot = APP.indexOf(lang) >= 0 ? lang : "en";
+    var d = N[lang], shot = lang;
     document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.title = "Solar Duo — " + d.title;
     document.getElementById("title").textContent = d.title;
@@ -102,7 +103,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
     var q = "?lang=" + lang;
     document.querySelector(".brand").href = "../" + q; document.getElementById("lSite").href = "../" + q;
     document.getElementById("lDl").href = "../" + q + "#telecharger";
-    document.getElementById("lApp").href = "../app/" + (APP.indexOf(lang) >= 0 ? q : "");
+    document.getElementById("lApp").href = "../app/" + q;
     var toc = "", html = d.note ? '<p class="note">' + d.note + "</p>" : "";
     d.s.forEach(function(s, i){
       var id = "s" + (i + 1);

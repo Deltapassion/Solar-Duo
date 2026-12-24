@@ -175,8 +175,10 @@
   addEventListener("keydown", function (e) { if (e.key === "Escape") $("lb").classList.remove("on"); });
 
   /* ---------- l'application en images : captures de la version actuelle (tools/captures.py) */
+  // capture absente dans une langue : version anglaise
+  document.addEventListener("error", function (e) { var m = e.target.tagName === "IMG" && /captures\/(?!en-)[a-z]{2}-/.exec(e.target.src); if (m) e.target.src = e.target.src.replace(/captures\/[a-z]{2}-/, "captures/en-"); }, true);
   var SHOTS = [].slice.call(document.querySelectorAll("#shotList li"));
-  function shotSrc(i, l) { return "img/captures/" + (["fr", "en", "es"].indexOf(l || lang) >= 0 ? (l || lang) : "en") + "-" + SHOTS[i].dataset.shot + ".jpg"; }
+  function shotSrc(i, l) { return "img/captures/" + (l || lang) + "-" + SHOTS[i].dataset.shot + ".jpg"; }
   function shotT(i) { return SHOTS[i].querySelector("b").textContent; }
   var suite = null, capT, shots = coverSwitch({
     root: $("s3"), dots: $("s3dots"), n: SHOTS.length, start: 0, ratio: 860 / 1280, bar: 24, part: .5, max: 700, label: shotT,
@@ -199,7 +201,7 @@
 
   /* ---------- les logiciels de la suite DUO */
   // pour Solar Duo, la capture locale (toujours à jour) remplace celle du portail
-  function appSrc(a) { return a.id === SELF ? "img/captures/" + (["fr", "en", "es"].indexOf(lang) >= 0 ? lang : "en") + "-09-sum.jpg" : IMG + a.id + "-1.jpg"; }
+  function appSrc(a) { return a.id === SELF ? "img/captures/" + lang + "-09-sum.jpg" : IMG + a.id + "-1.jpg"; }
   suite = coverSwitch({
     root: $("c3"), dots: $("c3dots"), n: N, start: Math.max(0, APPS.map(function (a) { return a.id; }).indexOf(SELF)), ratio: .62, part: .4, max: 560,
     label: function (i) { return APPS[i].name; }, cls: function (i) { return APPS[i].photo ? " photo" : ""; },

@@ -13,29 +13,11 @@ let win = null;
 let pendingFile = null;
 let pageReady = false;
 
-// ---------- Textes du menu (fr / en / es, selon la langue du système)
-const L = (() => {
-  const l = (app.getLocale ? app.getLocale() : "fr").slice(0, 2);
-  const T = {
-    fr: { file: "Fichier", quit: "Quitter", edit: "Édition", view: "Affichage", help: "Aide",
-          notice: "Notice", site: "Site de Solar Duo", settings: "Réglages…", helpWin: "Aide de Solar Duo", upd: "Rechercher une mise à jour",
-          upToDate: "Solar Duo est à jour (version {v}).", newer: "Une nouvelle version est disponible : {v}.",
-          dl: "Télécharger", later: "Plus tard", ok: "OK", offline: "Impossible de joindre GitHub. Vérifiez la connexion Internet.",
-          about: "À propos de Solar Duo", aboutTxt: "Solar Duo {v}\nDimensionnement d'installations photovoltaïques.\n© Jacques Branas — licence GPL v3" },
-    en: { file: "File", quit: "Quit", edit: "Edit", view: "View", help: "Help",
-          notice: "User guide", site: "Solar Duo website", settings: "Settings…", helpWin: "Solar Duo help", upd: "Check for updates",
-          upToDate: "Solar Duo is up to date (version {v}).", newer: "A new version is available: {v}.",
-          dl: "Download", later: "Later", ok: "OK", offline: "Cannot reach GitHub. Check your Internet connection.",
-          about: "About Solar Duo", aboutTxt: "Solar Duo {v}\nPhotovoltaic system sizing.\n© Jacques Branas — GPL v3 licence" },
-    es: { file: "Archivo", quit: "Salir", edit: "Edición", view: "Ver", help: "Ayuda",
-          notice: "Manual", site: "Sitio de Solar Duo", settings: "Ajustes…", helpWin: "Ayuda de Solar Duo", upd: "Buscar actualizaciones",
-          upToDate: "Solar Duo está actualizado (versión {v}).", newer: "Hay una nueva versión disponible: {v}.",
-          dl: "Descargar", later: "Más tarde", ok: "Aceptar", offline: "No se puede conectar con GitHub. Compruebe la conexión a Internet.",
-          about: "Acerca de Solar Duo", aboutTxt: "Solar Duo {v}\nDimensionamiento de instalaciones fotovoltaicas.\n© Jacques Branas — licencia GPL v3" },
-  };
-  return T[l] || T.fr;
-})();
-const langParam = () => { const l = app.getLocale().slice(0, 2); return ["fr", "en", "es", "pt", "de", "it", "el", "zh", "ru", "uk", "ar", "sq"].includes(l) ? "?lang=" + l : ""; };
+// ---------- Textes du menu dans les 12 langues (src/menus.json, fabriqué par tools/build.py)
+const MENUS = require("./src/menus.json");
+let menuLang = "fr";
+const L = new Proxy({}, { get: (_, k) => MENUS[menuLang][k] });
+const langParam = () => "?lang=" + menuLang;
 
 // ---------- Fichier .solarduo passé en argument (double-clic)
 function fileFromArgs(argv) {
@@ -142,27 +124,42 @@ ipcMain.handle("sd:install", async (e) => {
 function menuToPage(what) { if (win && pageReady) win.webContents.send("sd:menu", what); }
 function buildMenu() {
   const isMac = process.platform === "darwin";
+  const role = (r) => r ? { role: r, label: L[r] } : { type: "separator" }; // libellés dans la langue de l’application
   const tpl = [
     ...(isMac ? [{ role: "appMenu" }] : []),
     { label: L.file, submenu: [isMac ? { role: "close" } : { role: "quit", label: L.quit }] },
-    { label: L.edit, role: "editMenu" },
-    { label: L.view, submenu: [{ label: L.settings, accelerator: "CmdOrCtrl+,", click: () => menuToPage("settings") }, { type: "separator" }, { role: "reload" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
+    { label: L.edit, submenu: ["undo", "redo", "", "cut", "copy", "paste", "selectAll"].map(role) },
+    { label: L.view, submenu: [{ label: L.settings, accelerator: "CmdOrCtrl+,", click: () => menuToPage("settings") }, { type: "separator" }, ...["reload", "", "resetZoom", "zoomIn", "zoomOut", "", "togglefullscreen"].map(role)] },
     { label: L.help, role: "help", submenu: [
       { label: L.helpWin, accelerator: "F1", click: () => menuToPage("help") },
+      { label: L.lens, accelerator: "CmdOrCtrl+L", click: () => menuToPage("lens") },
       { label: L.notice, click: () => shell.openExternal(NOTICE + langParam()) },
       { label: L.site, click: () => shell.openExternal(SITE + langParam()) },
       { type: "separator" },
       { label: L.upd, click: () => menuToPage("check") },
-      ...(isMac ? [] : [{ label: L.about, click: () => dialog.showMessageBox(win, { type: "info", buttons: [L.ok], title: L.about, message: L.aboutTxt.replace("{v}", app.getVersion()) }) }]),
+      ...(isMac ? [] : [{ label: L.about, click: () => dialog.showMessageBox(win, { type: "info", buttons: ["OK"], title: L.about, message: `Solar Duo ${app.getVersion()}\n${L.tagline}\n© Jacques Branas — ${L.licence}` }) }]),
     ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(tpl));
 }
 
+// la page signale la langue choisie : les menus suivent
+ipcMain.on("sd:lang", (_e, l) => { if (typeof l === "string" && Object.hasOwn(MENUS, l) && l !== menuLang) { menuLang = l; buildMenu(); } });
+
+// ---------- Données demandées par la page : ensoleillement, recherche de ville, traduction (ces services seulement)
+const HOSTS = ["power.larc.nasa.gov", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "nominatim.openstreetmap.org", "api.mymemory.translated.net"];
+ipcMain.handle("sd:json", async (_e, url) => {
+  const u = new URL(String(url));
+  if (u.protocol !== "https:" || !HOSTS.includes(u.hostname)) throw new Error("adresse refusée");
+  const r = await net.fetch(u.href, { headers: { "User-Agent": `Solar-Duo/${app.getVersion()} (${SITE})`, Accept: "application/json" }, signal: AbortSignal.timeout(25000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+});
+
 // ---------- Fenêtre
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 900, minHeight: 600,
+    width: 1280, height: 860, minWidth: 760, minHeight: 600,
     title: "Solar Duo",
     icon: path.join(__dirname, "build", "icon.png"),
     backgroundColor: "#0e2a47",
@@ -193,6 +190,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("open-file", (e, file) => { e.preventDefault(); openProject(file); }); // macOS
   pendingFile = fileFromArgs(process.argv);
   app.whenReady().then(() => {
+    const l = app.getLocale().slice(0, 2); menuLang = MENUS[l] ? l : "en";
     buildMenu();
     createWindow();
     app.on("activate", () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

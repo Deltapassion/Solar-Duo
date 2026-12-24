@@ -3,12 +3,13 @@
     pip install playwright pillow && python -m playwright install chromium
     python tools/build.py && python tools/captures.py
 
-Exemple utilisé : pavillon F4 à Tarbes. Langues de l'application : fr, en, es.
+Exemple utilisé : pavillon F4 à Tarbes. Les 12 langues ; pour quelques-unes seulement : python tools/captures.py fr en
 Pour se servir d'un Chrome déjà installé : CHROME=/chemin/vers/chrome python tools/captures.py
 """
 import io
 import json
 import os
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "img" / "captures"
 APP = (ROOT / "src" / "solar-duo.html").as_uri()
 W, H = 1280, 860
+LANGS = "fr en es pt de it el sq uk ru ar zh".split()
 TABS = {"01-site": 0, "02-loads": 1, "03-pv": 2, "04-bat": 3, "05-conv": 4, "06-cab": 5, "07-prot": 6, "08-doc": 7}
 
 
@@ -29,9 +31,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None, args=["--no-sandbox"])
-        for lang in ("fr", "en", "es"):
+        for lang in sys.argv[1:] or LANGS:
             pg = b.new_page(viewport={"width": W, "height": H}, color_scheme="light")
-            pg.route("https://api.github.com/**", lambda r: r.abort())
+            pg.route("https://**", lambda r: r.abort())
 
             def load(**ui):  # réglages d'interface, puis exemple du pavillon
                 pg.goto(APP + "?lang=" + lang)
@@ -62,9 +64,6 @@ def main():
             pg.evaluate("y => window.scrollTo(0, y)", y)
             pg.wait_for_timeout(200)
             shot("09-sum")
-            pg.emulate_media(media="print")
-            save(pg.screenshot(full_page=True, clip={"x": 0, "y": 0, "width": W, "height": 2600}), f"{lang}-09b-synthese")
-            pg.emulate_media(media="screen")
             # raccordé au réseau
             tab(0)
             pg.click('#modeSeg [data-v="reseau"]')
@@ -85,6 +84,15 @@ def main():
             pg.click("#bHelp")
             pg.wait_for_timeout(300)
             shot("13-aide")
+            # loupe de traduction : français expliqué en ukrainien ; ailleurs, vers le français
+            pg.keyboard.press("Escape")
+            load()
+            tab(6)
+            pg.click("#bLens")
+            pg.select_option("#lnTo", "uk" if lang == "fr" else "fr")
+            pg.hover("#mProt .msg:last-child", position={"x": 60, "y": 12})
+            pg.wait_for_timeout(700)
+            shot("14-loupe")
             pg.close()
             print(lang, len(list(OUT.glob(lang + "-*.jpg"))), "captures")
         b.close()

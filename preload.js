@@ -4,6 +4,9 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("solarDuoDesktop", {
   onOpen: cb => ipcRenderer.on("open-project", (_e, text) => cb(String(text))),
   onMenu: cb => ipcRenderer.on("sd:menu", (_e, what) => cb(String(what))),
+  lang: l => ipcRenderer.send("sd:lang", String(l)),
+  // ensoleillement, recherche de ville, traduction
+  json: url => ipcRenderer.invoke("sd:json", String(url)),
   // recherche de la dernière version publiée sur GitHub
   check: () => ipcRenderer.invoke("sd:check"),
   // téléchargement et installation de la nouvelle version

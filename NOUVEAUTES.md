@@ -1,3 +1,12 @@
+## Solar Duo 1.2.0 — 12 langues et traducteur intégré
+
+- **12 langues** : français, anglais, espagnol, portugais, allemand, italien, grec, albanais, ukrainien, russe, arabe (affichage de droite à gauche) et chinois, dans l'application, les menus, la synthèse imprimée, la notice et le site.
+- **Loupe de traduction** (bouton Traduire, Ctrl+L), comme dans PDF DUO : pointez un texte, il s'affiche dans la langue choisie, même sans Internet, et peut être lu à voix haute ; onglet « Écrire » pour traduire une phrase de l'élève.
+- **Ensoleillement** : capitales des pays des 12 langues, recherche d'une autre ville et téléchargement de son ensoleillement moyen (NASA POWER, sinon Open-Meteo).
+- **Onglets en relief sur une seule ligne**, qui s'adaptent à la largeur de l'écran.
+- **Schéma des protections** : symboles des coupe-circuits à fusible, des disjoncteurs et du différentiel redessinés comme dans PDF DUO ; calibre de Q2 identique à celui du calcul.
+- Notice mise à jour, avec les captures dans chaque langue.
+
 ## Solar Duo 1.1.0 — nouveau design
 
 - **Réglages** (bouton ⚙ ou menu Affichage › Réglages, Ctrl+,) : thème automatique, clair, sombre, ciel d'Argentine, ardoise, bleu nuit, sable, forêt ou contraste élevé ; couleur principale et couleur secondaire (pastilles ou couleur personnalisée) ; fond, panneaux et barre des onglets ; papier des schémas ; taille du texte ; coins ; comme dans CÂBLE DUO et LUX DUO.

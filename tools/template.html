@@ -18,12 +18,13 @@
       <p data-i="tagline"></p>
     </div>
     <div class="hright">
-      <div class="lang" id="langs"></div>
+      <label class="langsel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"></select></label>
       <div class="tools">
         <button class="btn" id="bNew" data-i="new"></button>
         <button class="btn" id="bOpen" data-i="open"></button>
         <button class="btn" id="bSave" data-i="save"></button>
         <button class="btn gold" id="bPrint" data-i="print"></button>
+        <button class="btn" id="bLens" type="button" title="Ctrl+L"><span class="ico" aria-hidden="true">🔍</span><span data-i="tr_btn"></span></button>
         <button class="btn" id="bSet" type="button"><span class="ico" aria-hidden="true">⚙</span><span data-i="btn_settings"></span></button>
         <input type="file" id="fOpen" accept=".json,.solarduo" hidden>
       </div>
@@ -64,6 +65,9 @@
           <option value="avg" data-i="per_avg"></option>
         </select></label>
     </div>
+    <p class="hint cityinfo"><span id="cityInfo"></span> <button class="btn small" type="button" id="bCityNet">↻ <span data-i="sun_update"></span></button></p>
+    <form class="citysearch" id="cityForm"><label class="f"><span data-i="sun_search"></span><input id="cityQ" type="search" autocomplete="off"></label><button class="btn primary" type="submit" data-i="sun_go"></button></form>
+    <div class="citylist" id="cityList"></div>
     <div class="grid" style="margin-top:12px">
       <label class="f"><span data-i="h_dec"></span><input type="number" step="10" min="100" id="hDec"></label>
       <label class="f"><span data-i="h_sum"></span><input type="number" step="10" min="100" id="hSum"></label>
@@ -133,7 +137,7 @@
       <label class="f"><span data-i="model"></span><select id="modPreset"></select></label>
     </div>
     <div class="grid" style="margin-top:12px">
-      <label class="f"><span>P<sub>c</sub> (Wc)</span><input type="number" id="mP" step="5" min="1"></label>
+      <label class="f"><span>P<sub>c</sub> (<span data-i="u_wc"></span>)</span><input type="number" id="mP" step="5" min="1"></label>
       <label class="f"><span>V<sub>mp</sub> (V)</span><input type="number" id="mVmp" step="0.1" min="1"></label>
       <label class="f"><span>I<sub>mp</sub> (A)</span><input type="number" id="mImp" step="0.01" min="0.1"></label>
       <label class="f"><span>V<sub>oc</sub> (V)</span><input type="number" id="mVoc" step="0.1" min="1"></label>
@@ -282,32 +286,43 @@
   <div class="upd-bar" id="updBar2"><i></i></div><p class="upd-st" id="updSt"></p>
   <div class="row2" id="updBtns"></div>
 </div></div>
+<aside id="lens" aria-live="polite"><div class="lnbar" id="lnBar"><b>🔍 <span data-i="tr_title"></span></b><button class="btn x" type="button" id="lnX" aria-label="×">×</button></div>
+  <div class="lnrow"><label><span data-i="tr_lang"></span> <select id="lnTo"></select></label><span class="seg"><button type="button" data-lt="point" data-i="tr_point"></button><button type="button" data-lt="write" data-i="tr_write"></button></span></div>
+  <p class="hint" id="lnP" data-i="tr_lead"></p>
+  <div id="lnW" hidden><p class="hint lnpair"><span id="lnPair"></span> <button class="btn small" type="button" id="lnSwap" aria-label="⇄">⇄</button></p><textarea id="lnText" rows="3" maxlength="1500"></textarea><button class="btn primary" type="button" id="lnGo" data-i="tr_btn"></button><p class="hint" data-i="tr_privacy"></p></div>
+  <div class="lnsrc" id="lnSrc"></div><div class="lnout" id="lnOut"></div>
+  <div class="lnrow"><button class="btn gold" type="button" id="lnRead">🔊 <span data-i="tr_read"></span></button><button class="btn" type="button" id="lnCopy" data-i="tr_copy"></button><label class="chk"><input type="checkbox" id="lnAuto"> <span data-i="tr_auto"></span></label></div>
+</aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 /* ---------- Données ---------- */
 // Irradiation moyenne journalière sur plan incliné (kWh/m²/j) — ordres de grandeur PVGIS.
 // dec : mois le plus défavorable (inclinaison ~60°) ; sum : pire mois d'avril à septembre ; year : moyenne annuelle (inclinaison optimale)
 const CITIES = [
-  ["tarbes","Tarbes (65)",2.5,4.4,4.0],["bagneres","Bagnères-de-Bigorre (65)",2.4,4.3,4.0],["lourdes","Lourdes (65)",2.3,4.2,3.9],
-  ["pau","Pau (64)",2.3,4.3,3.9],["dax","Dax (40)",2.0,4.5,3.9],["toulouse","Toulouse (31)",2.1,4.6,4.0],["perpignan","Perpignan (66)",3.2,5.2,4.7],
-  ["montpellier","Montpellier (34)",2.8,5.3,4.6],["marseille","Marseille (13)",3.0,5.5,4.8],["nice","Nice (06)",3.0,5.3,4.7],["ajaccio","Ajaccio (2A)",3.0,5.5,4.8],
-  ["bordeaux","Bordeaux (33)",1.9,4.6,3.9],["lyon","Lyon (69)",1.7,4.6,3.85],["grenoble","Grenoble (38)",1.8,4.5,3.9],["clermont","Clermont-Ferrand (63)",1.8,4.4,3.8],
-  ["nantes","Nantes (44)",1.7,4.5,3.6],["brest","Brest (29)",1.5,4.2,3.4],["paris","Paris (75)",1.3,4.1,3.35],["strasbourg","Strasbourg (67)",1.2,4.1,3.3],["lille","Lille (59)",1.1,3.8,3.0],
-  ["reunion","Saint-Denis (La Réunion)",4.3,4.3,5.2],["martinique","Fort-de-France (Martinique)",4.8,4.8,5.4],["guadeloupe","Pointe-à-Pitre (Guadeloupe)",4.9,4.9,5.5],
-  ["guyane","Cayenne (Guyane)",4.0,4.0,4.9],["noumea","Nouméa (Nouvelle-Calédonie)",4.4,4.4,5.4],
-  ["madrid","Madrid (España)",3.2,5.8,5.2],["sevilla","Sevilla (España)",3.6,6.0,5.5],["lisboa","Lisboa (Portugal)",3.2,5.7,5.0],["buenosaires","Buenos Aires (Argentina)",3.0,5.0,4.8],
+  ["tarbes","Tarbes (65)",2.5,4.4,4.0,43.23,0.07],["bagneres","Bagnères-de-Bigorre (65)",2.4,4.3,4.0,43.07,0.15],["lourdes","Lourdes (65)",2.3,4.2,3.9,43.09,-0.05],
+  ["pau","Pau (64)",2.3,4.3,3.9,43.3,-0.37],["dax","Dax (40)",2.0,4.5,3.9,43.71,-1.05],["toulouse","Toulouse (31)",2.1,4.6,4.0,43.6,1.44],["perpignan","Perpignan (66)",3.2,5.2,4.7,42.7,2.9],
+  ["montpellier","Montpellier (34)",2.8,5.3,4.6,43.61,3.88],["marseille","Marseille (13)",3.0,5.5,4.8,43.3,5.37],["nice","Nice (06)",3.0,5.3,4.7,43.7,7.27],["ajaccio","Ajaccio (2A)",3.0,5.5,4.8,41.93,8.74],
+  ["bordeaux","Bordeaux (33)",1.9,4.6,3.9,44.84,-0.58],["lyon","Lyon (69)",1.7,4.6,3.85,45.76,4.84],["grenoble","Grenoble (38)",1.8,4.5,3.9,45.19,5.72],["clermont","Clermont-Ferrand (63)",1.8,4.4,3.8,45.78,3.08],
+  ["nantes","Nantes (44)",1.7,4.5,3.6,47.22,-1.55],["brest","Brest (29)",1.5,4.2,3.4,48.39,-4.49],["strasbourg","Strasbourg (67)",1.2,4.1,3.3,48.58,7.75],["lille","Lille (59)",1.1,3.8,3.0,50.63,3.07],
+  ["reunion","Saint-Denis (La Réunion)",4.3,4.3,5.2,-20.88,55.45],["martinique","Fort-de-France (Martinique)",4.8,4.8,5.4,14.6,-61.07],["guadeloupe","Pointe-à-Pitre (Guadeloupe)",4.9,4.9,5.5,16.24,-61.53],
+  ["guyane","Cayenne (Guyane)",4.0,4.0,4.9,4.92,-52.33],["noumea","Nouméa (Nouvelle-Calédonie)",4.4,4.4,5.4,-22.27,166.46],
+  ["sevilla","Sevilla (España)",3.6,6.0,5.5,37.39,-5.98,"x"],
   ["custom","—",2.0,4.5,4.0]
 ];
+// valeurs déjà utilisées dans les versions précédentes
+const CAP_FIXED = {paris: [1.3, 4.1, 3.35], madrid: [3.2, 5.8, 5.2], lisboa: [3.2, 5.7, 5.0], buenosaires: [3.0, 3.0, 4.8]};
+%%SOLEIL%%
+
 const MODULES = [
-  ["m100","100 Wc — 12 V (36 cell.)",100,18.0,5.56,21.6,6.0,0.67,12],
-  ["m200","200 Wc — 12 V (36 cell.)",200,18.5,10.8,22.5,11.5,1.30,12],
-  ["m375","375 Wc — 24 V (120 demi-cell.)",375,34.0,11.03,41.0,11.6,1.75,24],
-  ["m425","425 Wc — 24 V (108 demi-cell.)",425,32.0,13.3,38.4,14.0,1.95,24],
-  ["m500","500 Wc — 24 V (132 demi-cell.)",500,38.5,13.0,46.0,13.8,2.20,24],
+  ["m100","100 Wc — 12 V (36 {c})",100,18.0,5.56,21.6,6.0,0.67,12],
+  ["m200","200 Wc — 12 V (36 {c})",200,18.5,10.8,22.5,11.5,1.30,12],
+  ["m375","375 Wc — 24 V (120 {h})",375,34.0,11.03,41.0,11.6,1.75,24],
+  ["m425","425 Wc — 24 V (108 {h})",425,32.0,13.3,38.4,14.0,1.95,24],
+  ["m500","500 Wc — 24 V (132 {h})",500,38.5,13.0,46.0,13.8,2.20,24],
   ["mcustom","custom",0,0,0,0,0,0,24]
 ];
 const BATTS = [
@@ -323,6 +338,8 @@ const APPLIANCES = [
   ["a_oven",1500,0.6,"AC",0,0.8,0.7],["a_induc",1500,0.3,"AC",0,0.8,0.7],["a_vacuum",1500,0.3,"AC",0,0.6,0.75],["a_iron",1000,0.3,"AC",0,0.9,0.9],["a_boiler",2000,3,"AC",0,0.8,0.8],
   ["a_fan",40,4,"AC"],["a_ve",3700,8,"AC"],["a_ledDC",5,5,"DC"],["a_fridgeDC",45,8,"DC"]
 ];
+const cellTxt = s => U(s.replace("{h}", t("hcell")).replace("{c}", t("cell")).replace(/\bTD Caravelle|TD Ombrière/, x => lang === "fr" ? x : /Car/.test(x) ? "Caravelle" : "Martinique"));
+const brandGroup = g => { const [n, cc] = g.split("|"); return `${n} (${countryName(cc)})`; };
 const MOD_TD = { // modules des TD
   m155:["155 Wc — 24 V (TD Caravelle)",155,35.2,4.4,43.6,4.8,1.27,24],
   m185:["185 Wc — 24 V (TD Ombrière)",185,36.0,5.14,44.5,5.5,1.30,24],
@@ -330,27 +347,27 @@ const MOD_TD = { // modules des TD
 const L0 = o => Object.assign({k:"",n:"",p:0,v:0,q:1,h:1,per:"J",ku:1,ks:1,ty:"AC"}, o);
 const EXAMPLES = {
   caravelle:{ name:"Petite résidence — Phare de la Caravelle", mode:"isole", city:"custom", period:"avg", hDec:6.17, hSum:6.17, hYear:6.17,
-    loads:[L0({n:"Lampe fluo-compacte 13 W",p:13,q:3,h:6}),L0({n:"Lampe phare 150 W",p:150,q:1,h:14}),L0({n:"Coffre 130/140 litres (+4 °C)",p:77,q:1,h:8}),
-           L0({n:"Radio-réveil",p:5,q:1,h:3}),L0({n:"Téléviseur couleur 42 cm",p:50,v:5,q:1,h:3})],
+    loads:[L0({k:"a_fluo",n:"Lampe fluo-compacte 13 W",p:13,q:3,h:6}),L0({k:"a_phare",n:"Lampe phare 150 W",p:150,q:1,h:14}),L0({k:"a_coffre",n:"Coffre réfrigéré 130/140 L",p:77,q:1,h:8}),
+           L0({k:"a_reveil",n:"Radio-réveil",p:5,q:1,h:3}),L0({k:"a_tv",n:"Téléviseur LED",p:50,v:5,q:1,h:3})],
     simult:1, mod:"m155", k:0.75, usysMode:"24", regType:"PWM", regBrand:"generic", bat:"bcustom", tech:"pb", bU:12, bC:100, bD:0.7, days:2, rate20:"C20" },
   pavillon:{ name:"Pavillon F4 — Tarbes", mode:"isole", city:"custom", period:"avg", hDec:1.9, hSum:1.9, hYear:1.9,
-    loads:[L0({n:"Ampoule LED",p:15,q:12,h:49,per:"S"}),L0({n:"Aspirateur",p:1500,h:2,per:"S",ku:0.6,ks:0.75}),L0({n:"Chauffe-eau",p:2000,h:21,per:"S",ku:0.8,ks:0.8}),
-           L0({n:"Fer à repasser",p:1000,h:2,per:"S",ku:0.9,ks:0.9}),L0({n:"Four",p:1500,h:4,per:"S",ku:0.8,ks:0.7}),L0({n:"Four micro-ondes",p:800,h:2,per:"S",ku:0.8,ks:0.7}),
-           L0({n:"Lave-linge",p:3000,h:5,per:"S",ku:0.8,ks:0.9}),L0({n:"Lave-vaisselle",p:1500,h:12,per:"S",ku:0.8,ks:0.9}),L0({n:"PC portable",p:80,h:20,per:"S",ku:1,ks:0.9}),
-           L0({n:"Plaque induction",p:1500,h:2,per:"S",ku:0.8,ks:0.7}),L0({n:"TV LCD 60 pouces",p:200,h:35,per:"S"}),L0({n:"Frigo-congélateur",p:150,h:168,per:"S",ku:0.8,ks:0.7}),
-           L0({n:"Sèche-linge",p:3000,h:5,per:"S",ku:0.8,ks:0.9})],
+    loads:[L0({k:"a_led",n:"Lampe LED",p:15,q:12,h:49,per:"S"}),L0({k:"a_vacuum",n:"Aspirateur",p:1500,h:2,per:"S",ku:0.6,ks:0.75}),L0({k:"a_boiler",n:"Chauffe-eau électrique",p:2000,h:21,per:"S",ku:0.8,ks:0.8}),
+           L0({k:"a_iron",n:"Fer à repasser",p:1000,h:2,per:"S",ku:0.9,ks:0.9}),L0({k:"a_oven",n:"Four",p:1500,h:4,per:"S",ku:0.8,ks:0.7}),L0({k:"a_micro",n:"Micro-ondes",p:800,h:2,per:"S",ku:0.8,ks:0.7}),
+           L0({k:"a_wash",n:"Lave-linge (cycle éco)",p:3000,h:5,per:"S",ku:0.8,ks:0.9}),L0({k:"a_dish",n:"Lave-vaisselle",p:1500,h:12,per:"S",ku:0.8,ks:0.9}),L0({k:"a_laptop",n:"Ordinateur portable",p:80,h:20,per:"S",ku:1,ks:0.9}),
+           L0({k:"a_induc",n:"Plaque à induction",p:1500,h:2,per:"S",ku:0.8,ks:0.7}),L0({k:"a_tv",n:"Téléviseur LED",p:200,h:35,per:"S"}),L0({k:"a_ff",n:"Réfrigérateur-congélateur",p:150,h:168,per:"S",ku:0.8,ks:0.7}),
+           L0({k:"a_dryer",n:"Sèche-linge",p:3000,h:5,per:"S",ku:0.8,ks:0.9})],
     simult:0.5, mod:"m500", k:0.75, usysMode:"12", regType:"MPPT", bat:"bcustom", tech:"pb", bU:12, bC:220, bD:0.7, days:2, rate20:"C10" },
   ombriere:{ name:"Ombrière solaire — recharge Renault Zoé", mode:"isole", city:"custom", period:"avg", hDec:5, hSum:5, hYear:5,
-    loads:[L0({n:"Recharge véhicule électrique 22 kWh (8 h à 2,75 kW)",p:2750,q:1,h:8})],
+    loads:[L0({k:"a_ve",n:"Recharge véhicule électrique (mode 3)",p:2750,q:1,h:8})],
     simult:1, mod:"m185", k:0.75, usysMode:"24", regType:"MPPT", bat:"bcustom", tech:"pb", bU:12, bC:230, bD:0.7, days:1, rate20:"C10" }
 };
 const REG_STD = [10,15,20,30,40,50,60,70,80,100,150,200];
 // Modules du marché (fiches techniques constructeurs, conditions STC) : [id, nom, Pc, Vmp, Imp, Voc, Isc, surface m², U nominale]
 const MOD_BRANDS = [
-  ["DualSun (France)", [
+  ["DualSun|FR", [
     ["ds425","DualSun FLASH 425 Half-Cut Glass-Glass TOPCon",425,32.21,13.20,38.58,13.83,1.95,24],
     ["ds500","DualSun FLASH 500 Half-Cut Glass-Glass TOPCon",500,36.87,13.56,44.22,14.04,2.21,24]]],
-  ["Jinko Solar (Chine)", [
+  ["Jinko Solar|CN", [
     ["jk425","Jinko Tiger Neo JKM425N-54HL4R-BDB",425,32.90,12.92,39.23,13.77,2.00,24],
     ["jk440","Jinko Tiger Neo JKM440N-54HL4R-BDB",440,33.44,13.16,39.83,13.98,2.00,24],
     ["jk450","Jinko Tiger Neo JKM450N-54HL4R-BDB",450,33.79,13.32,40.23,14.12,2.00,24]]]
@@ -405,474 +422,13 @@ const ORIENT_F = { // facteur de correction / optimum (France métropolitaine, o
   SO:[0.88,0.95,0.96,0.93,0.86,0.66], O:[0.88,0.88,0.86,0.82,0.76,0.56]
 };
 
-/* ---------- Traductions ---------- */
-const I18N = {
-fr:{
- tagline:"Dimensionnement d'installations photovoltaïques",new:"Nouveau",open:"Ouvrir",save:"Enregistrer",print:"Imprimer / PDF",
- t_site:"Projet et site",t_loads:"Bilan énergétique",t_pv:"Panneaux",t_bat:"Batteries",t_conv:"Régulateur et onduleur",t_cab:"Câbles",t_sum:"Synthèse",
- site_lead:"Donnez un nom au projet, choisissez le type d'installation et le lieu.",project:"Projet",pname:"Nom du projet",pauthor:"Réalisé par",
- mode:"Type d'installation",m_isole:"Site isolé (autonome)",m_reseau:"Raccordé au réseau (autoconsommation)",
- mode_isole:"Installation autonome avec batteries : chalet, refuge, bergerie, abri, camping-car, relais…",
- mode_reseau:"Installation sans batterie, raccordée au réseau : la production réduit la facture d'électricité.",
- sun:"Ensoleillement",city:"Lieu",period:"Période d'utilisation",per_year:"Toute l'année (mois le plus défavorable)",per_summer:"D'avril à septembre",per_avg:"Moyenne annuelle (non recommandé en site isolé)",
- h_dec:"Ir mois le plus défavorable (kWh/m²/j)",h_sum:"Ir pire mois avril–sept. (kWh/m²/j)",h_year:"Ir moyenne annuelle (kWh/m²/j)",
- sun_hint:"Valeurs indicatives (ordre de grandeur PVGIS, plan incliné). Pour un projet réel, vérifiez sur <a href='https://re.jrc.ec.europa.eu/pvg_tools/fr/' target='_blank' rel='noopener'>PVGIS</a> et saisissez vos valeurs : le lieu passe alors en « personnalisé ».",
- custom:"Personnalisé",ir_used:"Irradiation retenue",peak_h:"soit des heures d'ensoleillement crête par jour",ir_year:"Irradiation annuelle",
- loads_lead_iso:"Listez les appareils alimentés, leur puissance et leur durée d'utilisation par jour.",loads_lead_grd:"Indiquez la consommation annuelle du logement (facture d'électricité) et la part à couvrir.",
- loads_table:"Appareils",c_name:"Appareil",c_p:"Puissance (W)",c_q:"Qté",c_h:"Durée (h/j)",c_type:"Type",c_e:"Énergie (Wh/j)",total:"Total",
- add:"Ajouter l'appareil",add_empty:"Ligne vide",eta_ond:"Rendement de l'onduleur η",simult:"Coefficient de simultanéité (récepteurs AC)",
- conso_year:"Consommation annuelle",conso_kwh:"Consommation annuelle (kWh/an)",rate:"Part de la consommation à produire (%)",
- conso_hint:"En autoconsommation, on vise souvent 20 à 50 % de la consommation ; au-delà, le surplus est injecté dans le réseau.",
- results:"Résultats",e_ac:"Énergie AC",e_dc:"Énergie DC",e_day:"Énergie à fournir par jour",p_ac:"Puissance AC simultanée",e_target:"Énergie à produire par an",
- f_e:"Énergie journalière à fournir (pertes de l'onduleur comprises)",f_pac:"Puissance AC simultanée",f_etarget:"Énergie annuelle à produire",
- pv_lead:"Choisissez le modèle de panneau. Le logiciel calcule la puissance crête et le câblage (série / parallèle).",module:"Module photovoltaïque",model:"Modèle",
- m_area:"Surface (m²)",m_unom:"Tension nominale (pour PWM)",pv_params:"Paramètres",k:"Coefficient de pertes k",usys:"Tension du système",auto:"Automatique",
- regtype:"Type de régulateur",vmax:"Tension PV max du régulateur (V)",ns_force:"Modules en série (0 = auto)",
- k_hint:"k regroupe les pertes (température, poussière, câbles, régulateur, batteries) : 0,65 en plomb, 0,70 à 0,75 en lithium. Tension conseillée : 12 V jusqu'à 500 Wc, 24 V jusqu'à 2 000 Wc, 48 V au-delà.",
- pv_place:"Implantation",orient:"Orientation",tilt:"Inclinaison",pr:"Ratio de performance PR",
- orient_hint:"Le facteur d'orientation/inclinaison corrige l'irradiation par rapport à l'optimum (plein sud, 30°). PR ≈ 0,75 à 0,85.",
- or_E:"Est",or_SE:"Sud-Est",or_S:"Sud",or_SO:"Sud-Ouest",or_O:"Ouest",
- pc_req:"Puissance crête nécessaire",pc_inst:"Puissance crête installée",n_mod:"Nombre de modules",wiring:"Câblage",series:"en série",parallel:"en parallèle",strings:"chaîne(s)",
- surface:"Surface de panneaux",prod_day:"Production journalière estimée",prod_year:"Production annuelle estimée",cover:"Couverture des besoins",f_orient:"Facteur orientation/inclinaison",
- f_pc:"Puissance crête nécessaire",f_n:"Nombre de modules",f_ns:"Modules en série",f_np:"Chaînes en parallèle",f_prod:"Production estimée",f_usys:"Tension du système",
- bat_lead:"Le parc de batteries assure l'autonomie quand il n'y a pas de soleil.",battery:"Batterie",tech:"Technologie",tech_pb:"Plomb (AGM / GEL / OPzV)",tech_lfp:"Lithium fer phosphate (LiFePO4)",
- b_u:"Tension d'un élément (V)",b_c:"Capacité d'un élément (Ah)",b_d:"Profondeur de décharge D",b_days:"Jours d'autonomie N",
- bat_hint:"D = 0,5 en plomb (durée de vie), 0,8 à 0,9 en lithium. Autonomie : 3 à 5 jours en montagne l'hiver, 2 à 3 jours ailleurs.",
- c_req:"Capacité nécessaire",c_inst:"Capacité installée",n_bat:"Nombre de batteries",e_stock:"Énergie stockée",e_use:"Énergie utilisable",auton:"Autonomie réelle",days:"jours",
- f_c:"Capacité nécessaire",f_nbs:"Batteries en série",f_nbp:"Branches en parallèle",f_auto:"Autonomie réelle",
- conv_lead:"Le régulateur protège les batteries ; l'onduleur fournit le 230 V alternatif.",reg:"Régulateur de charge",ond:"Onduleur",
- i_reg:"Courant de charge",calibre:"Calibre conseillé",voc_cold:"Voc de la chaîne par grand froid",p_ond:"Puissance conseillée",i_dc:"Courant côté batteries",
- f_ireg:"Courant du régulateur",f_voc:"Tension à vide par grand froid (+15 %)",f_pond:"Puissance de l'onduleur",f_idc:"Courant d'entrée de l'onduleur",
- no_ac:"Aucun récepteur AC : pas d'onduleur nécessaire.",
- cab_lead:"Section des câbles pour limiter la chute de tension. Indiquez la longueur aller de chaque liaison.",link:"Liaison",len:"Longueur aller (m)",s_calc:"S calculée (mm²)",s_norm:"S normalisée (mm²)",du_real:"ΔU réelle (%)",
- l_pv:"Panneaux → régulateur",l_bat:"Régulateur → batteries",l_ond:"Batteries → onduleur",l_inv:"Panneaux → onduleur",
- cab_hint:"S = ρ × 2L × I / (ΔU × U) avec ρ = 0,023 Ω·mm²/m (cuivre). Vérifiez aussi le courant admissible du câble et la protection (fusibles, disjoncteurs DC).",
- f_s:"Section du câble",
- sum_lead:"Résumé de l'installation, synoptique, nomenclature et détail des calculs.",key:"Chiffres clés",synop:"Synoptique",bom:"Nomenclature du matériel",item:"Matériel",spec:"Caractéristiques",qty:"Qté",details:"Détail des calculs",
- b_pv:"Module photovoltaïque",b_bat:"Batterie",b_reg:"Régulateur de charge",b_ond:"Onduleur",b_ond_grid:"Onduleur réseau",
- sy_pv:"Champ PV",sy_reg:"Régulateur",sy_bat:"Batteries",sy_ond:"Onduleur",sy_ac:"Récepteurs 230 V ~",sy_dc:"Récepteurs DC",sy_grid:"Réseau",sy_meter:"Compteur",sy_board:"Tableau",sy_loads:"Logement",
- w_pwm:"Régulateur PWM : la tension des modules en série ({a} V) doit être égale à la tension du système ({b} V). Choisissez des modules {c} V ou un régulateur MPPT.",
- w_voc:"Tension à vide par grand froid ({a} V) supérieure au maximum du régulateur ({b} V) : réduisez le nombre de modules en série.",
- w_nsmin:"Pas assez de modules en série pour charger les batteries : il en faut au moins {a}.",
- w_bat:"La tension d'un élément ({a} V) ne divise pas la tension du système ({b} V).",
- w_pb_d:"En plomb, une profondeur de décharge supérieure à 0,6 réduit fortement la durée de vie.",
- w_ond:"Pointe de démarrage : pompes, frigos et moteurs appellent 3 à 5 fois leur puissance au démarrage. Vérifiez la puissance crête de l'onduleur.",
- w_reg_big:"Courant de charge élevé : prévoir plusieurs régulateurs en parallèle ou passer à une tension système plus élevée.",
- w_over:"Production supérieure aux besoins ({a} %) à cause du câblage série : essayez des modules plus petits, une tension système plus basse ou un régulateur PWM.",w_noload:"Ajoutez au moins un appareil dans le bilan énergétique.",
- ok_all:"Dimensionnement cohérent.",prev:"← Précédent",next:"Suivant →",
- credit:"par Jacques Branas, en collaboration avec Claude.ai",license:"Logiciel libre — GPL v3",
- opened:"Projet ouvert.",bad_file:"Fichier non reconnu.",
- a_led:"Lampe LED",a_ledext:"Éclairage extérieur LED",a_fridge:"Réfrigérateur A++",a_freezer:"Congélateur",a_tv:"Téléviseur LED",a_box:"Box internet",
- a_laptop:"Ordinateur portable",a_phone:"Chargeur de téléphone",a_pump:"Pompe immergée",a_wash:"Lave-linge (cycle éco)",a_micro:"Micro-ondes",a_fan:"Ventilateur",
- a_radio:"Radio",a_cam:"Caméra de surveillance",a_router:"Routeur 4G",a_ledDC:"Lampe LED 12 V (DC)",a_fridgeDC:"Réfrigérateur 12 V (DC)",
- sine:"pur sinus",u_d:"/j",u_y:"/an",u_wc:"Wc",pick:"— Appareil type —",new_line:"Nouvel appareil"
-},
-en:{
- tagline:"Photovoltaic system sizing",new:"New",open:"Open",save:"Save",print:"Print / PDF",
- t_site:"Project & site",t_loads:"Energy balance",t_pv:"Panels",t_bat:"Batteries",t_conv:"Charge controller & inverter",t_cab:"Cables",t_sum:"Summary",
- site_lead:"Name the project, choose the type of system and the location.",project:"Project",pname:"Project name",pauthor:"Made by",
- mode:"System type",m_isole:"Off-grid (stand-alone)",m_reseau:"Grid-connected (self-consumption)",
- mode_isole:"Stand-alone system with batteries: cabin, mountain hut, shelter, camper van, relay station…",
- mode_reseau:"System without batteries, connected to the grid: production lowers the electricity bill.",
- sun:"Solar resource",city:"Location",period:"Period of use",per_year:"All year (worst month)",per_summer:"April to September",per_avg:"Yearly average (not recommended off-grid)",
- h_dec:"Ir worst month (kWh/m²/day)",h_sum:"Ir worst month Apr–Sep (kWh/m²/day)",h_year:"Ir yearly average (kWh/m²/day)",
- sun_hint:"Indicative values (PVGIS order of magnitude, tilted plane). For a real project, check on <a href='https://re.jrc.ec.europa.eu/pvg_tools/en/' target='_blank' rel='noopener'>PVGIS</a> and enter your own values: the location then switches to “custom”.",
- custom:"Custom",ir_used:"Irradiation used",peak_h:"i.e. peak sun hours per day",ir_year:"Yearly irradiation",
- loads_lead_iso:"List the appliances, their power and how many hours a day they run.",loads_lead_grd:"Enter the home's yearly consumption (electricity bill) and the share to cover.",
- loads_table:"Appliances",c_name:"Appliance",c_p:"Power (W)",c_q:"Qty",c_h:"Time (h/day)",c_type:"Type",c_e:"Energy (Wh/day)",total:"Total",
- add:"Add appliance",add_empty:"Empty row",eta_ond:"Inverter efficiency η",simult:"Simultaneity factor (AC loads)",
- conso_year:"Yearly consumption",conso_kwh:"Yearly consumption (kWh/year)",rate:"Share of consumption to produce (%)",
- conso_hint:"For self-consumption, 20 to 50% of consumption is a common target; any surplus is fed into the grid.",
- results:"Results",e_ac:"AC energy",e_dc:"DC energy",e_day:"Energy to supply per day",p_ac:"Simultaneous AC power",e_target:"Energy to produce per year",
- f_e:"Daily energy to supply (inverter losses included)",f_pac:"Simultaneous AC power",f_etarget:"Yearly energy to produce",
- pv_lead:"Choose the panel model. The software calculates peak power and wiring (series / parallel).",module:"PV module",model:"Model",
- m_area:"Area (m²)",m_unom:"Nominal voltage (for PWM)",pv_params:"Parameters",k:"Loss factor k",usys:"System voltage",auto:"Automatic",
- regtype:"Controller type",vmax:"Controller max PV voltage (V)",ns_force:"Modules in series (0 = auto)",
- k_hint:"k covers losses (temperature, dust, cables, controller, batteries): 0.65 for lead-acid, 0.70–0.75 for lithium. Suggested voltage: 12 V up to 500 Wp, 24 V up to 2,000 Wp, 48 V above.",
- pv_place:"Installation",orient:"Orientation",tilt:"Tilt",pr:"Performance ratio PR",
- orient_hint:"The orientation/tilt factor corrects irradiation relative to the optimum (due south, 30°). PR ≈ 0.75 to 0.85.",
- or_E:"East",or_SE:"South-East",or_S:"South",or_SO:"South-West",or_O:"West",
- pc_req:"Required peak power",pc_inst:"Installed peak power",n_mod:"Number of modules",wiring:"Wiring",series:"in series",parallel:"in parallel",strings:"string(s)",
- surface:"Panel area",prod_day:"Estimated daily production",prod_year:"Estimated yearly production",cover:"Needs covered",f_orient:"Orientation/tilt factor",
- f_pc:"Required peak power",f_n:"Number of modules",f_ns:"Modules in series",f_np:"Strings in parallel",f_prod:"Estimated production",f_usys:"System voltage",
- bat_lead:"The battery bank provides autonomy when there is no sun.",battery:"Battery",tech:"Technology",tech_pb:"Lead-acid (AGM / GEL / OPzV)",tech_lfp:"Lithium iron phosphate (LiFePO4)",
- b_u:"Voltage of one unit (V)",b_c:"Capacity of one unit (Ah)",b_d:"Depth of discharge D",b_days:"Days of autonomy N",
- bat_hint:"D = 0.5 for lead-acid (lifetime), 0.8 to 0.9 for lithium. Autonomy: 3 to 5 days in mountains in winter, 2 to 3 days elsewhere.",
- c_req:"Required capacity",c_inst:"Installed capacity",n_bat:"Number of batteries",e_stock:"Stored energy",e_use:"Usable energy",auton:"Actual autonomy",days:"days",
- f_c:"Required capacity",f_nbs:"Batteries in series",f_nbp:"Parallel branches",f_auto:"Actual autonomy",
- conv_lead:"The charge controller protects the batteries; the inverter supplies 230 V AC.",reg:"Charge controller",ond:"Inverter",
- i_reg:"Charging current",calibre:"Suggested rating",voc_cold:"String Voc in extreme cold",p_ond:"Suggested power",i_dc:"Battery-side current",
- f_ireg:"Controller current",f_voc:"Open-circuit voltage in extreme cold (+15%)",f_pond:"Inverter power",f_idc:"Inverter input current",
- no_ac:"No AC loads: no inverter needed.",
- cab_lead:"Cable cross-section to limit voltage drop. Enter the one-way length of each link.",link:"Link",len:"One-way length (m)",s_calc:"Calculated S (mm²)",s_norm:"Standard S (mm²)",du_real:"Actual ΔU (%)",
- l_pv:"Panels → controller",l_bat:"Controller → batteries",l_ond:"Batteries → inverter",l_inv:"Panels → inverter",
- cab_hint:"S = ρ × 2L × I / (ΔU × U) with ρ = 0.023 Ω·mm²/m (copper). Also check the cable's current rating and the protection (fuses, DC breakers).",
- f_s:"Cable cross-section",
- sum_lead:"System summary, block diagram, bill of materials and detailed calculations.",key:"Key figures",synop:"Block diagram",bom:"Bill of materials",item:"Item",spec:"Specifications",qty:"Qty",details:"Detailed calculations",
- b_pv:"PV module",b_bat:"Battery",b_reg:"Charge controller",b_ond:"Inverter",b_ond_grid:"Grid-tie inverter",
- sy_pv:"PV array",sy_reg:"Controller",sy_bat:"Batteries",sy_ond:"Inverter",sy_ac:"230 V ~ loads",sy_dc:"DC loads",sy_grid:"Grid",sy_meter:"Meter",sy_board:"Panel board",sy_loads:"Home",
- w_pwm:"PWM controller: the voltage of the modules in series ({a} V) must equal the system voltage ({b} V). Choose {c} V modules or an MPPT controller.",
- w_voc:"Open-circuit voltage in extreme cold ({a} V) exceeds the controller maximum ({b} V): reduce the number of modules in series.",
- w_nsmin:"Not enough modules in series to charge the batteries: at least {a} are needed.",
- w_bat:"The unit voltage ({a} V) does not divide the system voltage ({b} V).",
- w_pb_d:"With lead-acid, a depth of discharge above 0.6 greatly shortens battery life.",
- w_ond:"Inrush: pumps, fridges and motors draw 3 to 5 times their power at start-up. Check the inverter's surge rating.",
- w_reg_big:"High charging current: use several controllers in parallel or a higher system voltage.",
- w_over:"Production exceeds needs ({a}%) because of the series wiring: try smaller modules, a lower system voltage or a PWM controller.",w_noload:"Add at least one appliance to the energy balance.",
- ok_all:"Sizing is consistent.",prev:"← Previous",next:"Next →",
- credit:"by Jacques Branas, in collaboration with Claude.ai",license:"Free software — GPL v3",
- opened:"Project opened.",bad_file:"File not recognised.",
- a_led:"LED lamp",a_ledext:"Outdoor LED lighting",a_fridge:"Fridge A++",a_freezer:"Freezer",a_tv:"LED TV",a_box:"Internet box",
- a_laptop:"Laptop",a_phone:"Phone charger",a_pump:"Submersible pump",a_wash:"Washing machine (eco)",a_micro:"Microwave",a_fan:"Fan",
- a_radio:"Radio",a_cam:"Security camera",a_router:"4G router",a_ledDC:"12 V LED lamp (DC)",a_fridgeDC:"12 V fridge (DC)",
- sine:"pure sine wave",u_d:"/day",u_y:"/yr",u_wc:"Wp",pick:"— Typical appliance —",new_line:"New appliance"
-},
-es:{
- tagline:"Dimensionamiento de instalaciones fotovoltaicas",new:"Nuevo",open:"Abrir",save:"Guardar",print:"Imprimir / PDF",
- t_site:"Proyecto y sitio",t_loads:"Balance energético",t_pv:"Paneles",t_bat:"Baterías",t_conv:"Regulador e inversor",t_cab:"Cables",t_sum:"Síntesis",
- site_lead:"Ponga un nombre al proyecto, elija el tipo de instalación y el lugar.",project:"Proyecto",pname:"Nombre del proyecto",pauthor:"Realizado por",
- mode:"Tipo de instalación",m_isole:"Aislada (autónoma)",m_reseau:"Conectada a red (autoconsumo)",
- mode_isole:"Instalación autónoma con baterías: cabaña, refugio, aprisco, caseta, autocaravana, repetidor…",
- mode_reseau:"Instalación sin baterías, conectada a la red: la producción reduce la factura eléctrica.",
- sun:"Irradiación solar",city:"Lugar",period:"Periodo de uso",per_year:"Todo el año (peor mes)",per_summer:"De abril a septiembre",per_avg:"Media anual (no recomendado en aislada)",
- h_dec:"Ir peor mes (kWh/m²/día)",h_sum:"Ir peor mes abr–sep (kWh/m²/día)",h_year:"Ir media anual (kWh/m²/día)",
- sun_hint:"Valores indicativos (orden de magnitud PVGIS, plano inclinado). Para un proyecto real, compruebe en <a href='https://re.jrc.ec.europa.eu/pvg_tools/es/' target='_blank' rel='noopener'>PVGIS</a> e introduzca sus valores: el lugar pasa a «personalizado».",
- custom:"Personalizado",ir_used:"Irradiación utilizada",peak_h:"es decir, horas solares pico por día",ir_year:"Irradiación anual",
- loads_lead_iso:"Enumere los aparatos, su potencia y su tiempo de uso diario.",loads_lead_grd:"Indique el consumo anual de la vivienda (factura) y la parte a cubrir.",
- loads_table:"Aparatos",c_name:"Aparato",c_p:"Potencia (W)",c_q:"Cant.",c_h:"Tiempo (h/día)",c_type:"Tipo",c_e:"Energía (Wh/día)",total:"Total",
- add:"Añadir aparato",add_empty:"Fila vacía",eta_ond:"Rendimiento del inversor η",simult:"Coeficiente de simultaneidad (cargas CA)",
- conso_year:"Consumo anual",conso_kwh:"Consumo anual (kWh/año)",rate:"Parte del consumo a producir (%)",
- conso_hint:"En autoconsumo se busca a menudo cubrir del 20 al 50 % del consumo; el excedente se inyecta a la red.",
- results:"Resultados",e_ac:"Energía CA",e_dc:"Energía CC",e_day:"Energía a suministrar por día",p_ac:"Potencia CA simultánea",e_target:"Energía a producir por año",
- f_e:"Energía diaria a suministrar (pérdidas del inversor incluidas)",f_pac:"Potencia CA simultánea",f_etarget:"Energía anual a producir",
- pv_lead:"Elija el modelo de panel. El programa calcula la potencia pico y el cableado (serie / paralelo).",module:"Módulo fotovoltaico",model:"Modelo",
- m_area:"Superficie (m²)",m_unom:"Tensión nominal (para PWM)",pv_params:"Parámetros",k:"Coeficiente de pérdidas k",usys:"Tensión del sistema",auto:"Automática",
- regtype:"Tipo de regulador",vmax:"Tensión FV máx. del regulador (V)",ns_force:"Módulos en serie (0 = auto)",
- k_hint:"k agrupa las pérdidas (temperatura, polvo, cables, regulador, baterías): 0,65 en plomo, 0,70 a 0,75 en litio. Tensión aconsejada: 12 V hasta 500 Wp, 24 V hasta 2000 Wp, 48 V por encima.",
- pv_place:"Implantación",orient:"Orientación",tilt:"Inclinación",pr:"Rendimiento global PR",
- orient_hint:"El factor de orientación/inclinación corrige la irradiación respecto al óptimo (sur, 30°). PR ≈ 0,75 a 0,85.",
- or_E:"Este",or_SE:"Sureste",or_S:"Sur",or_SO:"Suroeste",or_O:"Oeste",
- pc_req:"Potencia pico necesaria",pc_inst:"Potencia pico instalada",n_mod:"Número de módulos",wiring:"Cableado",series:"en serie",parallel:"en paralelo",strings:"cadena(s)",
- surface:"Superficie de paneles",prod_day:"Producción diaria estimada",prod_year:"Producción anual estimada",cover:"Cobertura de necesidades",f_orient:"Factor orientación/inclinación",
- f_pc:"Potencia pico necesaria",f_n:"Número de módulos",f_ns:"Módulos en serie",f_np:"Cadenas en paralelo",f_prod:"Producción estimada",f_usys:"Tensión del sistema",
- bat_lead:"El banco de baterías garantiza la autonomía cuando no hay sol.",battery:"Batería",tech:"Tecnología",tech_pb:"Plomo (AGM / GEL / OPzV)",tech_lfp:"Litio ferrofosfato (LiFePO4)",
- b_u:"Tensión de un elemento (V)",b_c:"Capacidad de un elemento (Ah)",b_d:"Profundidad de descarga D",b_days:"Días de autonomía N",
- bat_hint:"D = 0,5 en plomo (vida útil), 0,8 a 0,9 en litio. Autonomía: 3 a 5 días en montaña en invierno, 2 a 3 días en otros lugares.",
- c_req:"Capacidad necesaria",c_inst:"Capacidad instalada",n_bat:"Número de baterías",e_stock:"Energía almacenada",e_use:"Energía utilizable",auton:"Autonomía real",days:"días",
- f_c:"Capacidad necesaria",f_nbs:"Baterías en serie",f_nbp:"Ramas en paralelo",f_auto:"Autonomía real",
- conv_lead:"El regulador protege las baterías; el inversor suministra 230 V alterna.",reg:"Regulador de carga",ond:"Inversor",
- i_reg:"Corriente de carga",calibre:"Calibre aconsejado",voc_cold:"Voc de la cadena con frío extremo",p_ond:"Potencia aconsejada",i_dc:"Corriente lado baterías",
- f_ireg:"Corriente del regulador",f_voc:"Tensión en vacío con frío extremo (+15 %)",f_pond:"Potencia del inversor",f_idc:"Corriente de entrada del inversor",
- no_ac:"Ninguna carga CA: no hace falta inversor.",
- cab_lead:"Sección de los cables para limitar la caída de tensión. Indique la longitud de ida de cada enlace.",link:"Enlace",len:"Longitud de ida (m)",s_calc:"S calculada (mm²)",s_norm:"S normalizada (mm²)",du_real:"ΔU real (%)",
- l_pv:"Paneles → regulador",l_bat:"Regulador → baterías",l_ond:"Baterías → inversor",l_inv:"Paneles → inversor",
- cab_hint:"S = ρ × 2L × I / (ΔU × U) con ρ = 0,023 Ω·mm²/m (cobre). Compruebe también la intensidad admisible del cable y la protección (fusibles, magnetotérmicos CC).",
- f_s:"Sección del cable",
- sum_lead:"Resumen de la instalación, esquema de bloques, lista de material y detalle de los cálculos.",key:"Cifras clave",synop:"Esquema de bloques",bom:"Lista de material",item:"Material",spec:"Características",qty:"Cant.",details:"Detalle de los cálculos",
- b_pv:"Módulo fotovoltaico",b_bat:"Batería",b_reg:"Regulador de carga",b_ond:"Inversor",b_ond_grid:"Inversor de red",
- sy_pv:"Campo FV",sy_reg:"Regulador",sy_bat:"Baterías",sy_ond:"Inversor",sy_ac:"Cargas 230 V ~",sy_dc:"Cargas CC",sy_grid:"Red",sy_meter:"Contador",sy_board:"Cuadro",sy_loads:"Vivienda",
- w_pwm:"Regulador PWM: la tensión de los módulos en serie ({a} V) debe ser igual a la del sistema ({b} V). Elija módulos de {c} V o un regulador MPPT.",
- w_voc:"Tensión en vacío con frío extremo ({a} V) superior al máximo del regulador ({b} V): reduzca los módulos en serie.",
- w_nsmin:"No hay suficientes módulos en serie para cargar las baterías: se necesitan al menos {a}.",
- w_bat:"La tensión de un elemento ({a} V) no divide la tensión del sistema ({b} V).",
- w_pb_d:"En plomo, una profundidad de descarga superior a 0,6 reduce mucho la vida útil.",
- w_ond:"Arranque: bombas, frigoríficos y motores consumen de 3 a 5 veces su potencia al arrancar. Compruebe la potencia pico del inversor.",
- w_reg_big:"Corriente de carga elevada: prevea varios reguladores en paralelo o una tensión de sistema mayor.",
- w_over:"Producción superior a las necesidades ({a} %) por el cableado en serie: pruebe módulos más pequeños, una tensión de sistema menor o un regulador PWM.",w_noload:"Añada al menos un aparato al balance energético.",
- ok_all:"Dimensionamiento coherente.",prev:"← Anterior",next:"Siguiente →",
- credit:"por Jacques Branas, en colaboración con Claude.ai",license:"Software libre — GPL v3",
- opened:"Proyecto abierto.",bad_file:"Archivo no reconocido.",
- a_led:"Lámpara LED",a_ledext:"Iluminación exterior LED",a_fridge:"Frigorífico A++",a_freezer:"Congelador",a_tv:"Televisor LED",a_box:"Router de internet",
- a_laptop:"Portátil",a_phone:"Cargador de móvil",a_pump:"Bomba sumergible",a_wash:"Lavadora (eco)",a_micro:"Microondas",a_fan:"Ventilador",
- a_radio:"Radio",a_cam:"Cámara de vigilancia",a_router:"Router 4G",a_ledDC:"Lámpara LED 12 V (CC)",a_fridgeDC:"Frigorífico 12 V (CC)",
- sine:"onda senoidal pura",u_d:"/día",u_y:"/año",u_wc:"Wp",pick:"— Aparato tipo —",new_line:"Nuevo aparato"
-}};
-Object.assign(I18N.fr, {t_prot:"Protections",
- prot_lead:"Protections du générateur, des batteries et du côté alternatif, parafoudres et mise à la terre, d'après le guide UTE C 15-712-2 et la NF C 15-100.",
- prot_brand:"Marque des protections",dcb_brand:"Disjoncteurs courant continu",m_irm:"Fusible série max du module I_RM (A)",ng:"Densité de foudroiement Ng (impacts/km²/an)",
- bldg:"Type de bâtiment",bldg_hab:"Habitation individuelle",bldg_ter:"Tertiaire / industriel",bldg_sol:"Installation au sol",lightning:"Paratonnerre sur le bâtiment",yes:"Oui",no:"Non",
- prot_hint:"Ng : carte de densité de foudroiement (Météorage). I_RM : « maximum series fuse rating » sur la fiche du module. Les références sont celles des catalogues fabricants : vérifiez la disponibilité et la fiche à jour.",
- tag_ob:"obligatoire",tag_rec:"recommandé",no_ref:"Pas de référence adaptée dans la gamme : voir la note.",
- p_cc:"Coupe-circuits sectionneurs porte-fusibles de chaîne",p_cc_note:"Partie continue flottante : un fusible sur chaque polarité de chaque chaîne ; le coupe-circuit assure à la fois le sectionnement et la protection contre les courants inverses.",
- p_cc_note_neg:"− relié à la terre : coupe-circuit bipolaire, fusible sur le + seulement ; le − est coupé (sectionnement) mais pas protégé, comme un neutre.",
- or_2x1p:"(ou C60H-DC 1P sur le + et coupure du −)",
- leg_cc:"Coupe-circuit Legrand PV",sch_cc:"Porte-fusible Schneider TeSys",cart_gpv:"cartouche gPV 10×38",
- w_leg20:"Legrand : les coupe-circuits PV 10×38 sont limités à 20 A, insuffisant ici (I_n ≥ {a} A). Choisissez Schneider (DF101PV 32 A) ou des modules à I_sc plus faible.",
- w_fuse:"Aucun calibre de fusible ne respecte 1,5 × I_sc ≤ I_n ≤ min(2 × I_sc ; I_RM) ({a} à {b} A) : vérifiez I_RM sur la fiche du module.",
- p_sec:"Interrupteur-sectionneur / disjoncteur général DC (côté panneaux)",p_sec_note:"Coupure en charge des deux polarités au plus près du régulateur ; organe de coupure d'urgence du générateur PV.",range_63:"gamme jusqu'à 63 A",p_sec_big:"Calibre > 63 A : interrupteur-sectionneur courant continu de forte intensité (ex. Legrand Vistop 1000 V⎓, 32 à 125 A) ou répartir le champ en plusieurs groupes — calibre ≥ {a} A.",per_group:"un par régulateur : {n} groupes de {c} chaînes",
- p_bat_reg:"Protection régulateur → batterie",p_bat_ond:"Protection batterie → onduleur",pdc:"pouvoir de coupure",
- p_bat_note:"Bipolaire : coupure du + et du −, seul le + est protégé. Au plus près de la batterie. Courant de court-circuit estimé (≈ 10 × C en plomb, 20 à 30 × C en lithium) : prendre la valeur du fabricant pour vérifier le pouvoir de coupure.",
- p_bat_big:"Calibre > 63 A ou I_cc > 10 kA : fusible NH gG (ou fusible de batterie type MEGA/ANL) avec socle sectionneur, ou disjoncteur boîtier moulé courant continu — calibre ≥ {a} A.",
- p_spd_dc:"Parafoudre courant continu (type 2)",p_spd_dc_note:"Au plus près du régulateur, entre chaque polarité et la terre. Les modèles 600/800 V⎓ conviennent (U_cpv ≥ U_oc max) ; pour du 12/24/48 V, un modèle basse tension a un niveau de protection U_p plus bas.",
- with_rod:"paratonnerre : obligatoire",spd_t2:"type 2",spd_t1:"parafoudre type 1+2 (gamme iPRF1)",
- p_rcd:"Disjoncteur différentiel 30 mA type A (sortie onduleur)",rcd_typeA:"type A (détecte aussi les courants de défaut redressés des appareils électroniques)",dd_name:"disjoncteur différentiel",or_id:"ou interrupteur différentiel",
- p_rcd_note:"Protection des personnes côté 230 V : le neutre de sortie de l'onduleur est relié à la terre (selon le modèle d'onduleur et le schéma de liaison à la terre choisi) ; tous les circuits sont protégés par un différentiel 30 mA.",
- p_spd_ac:"Parafoudre courant alternatif",spd_ac_rod:"Bâtiment avec paratonnerre : parafoudre type 1 obligatoire en tête de tableau (NF C 15-100).",
- p_spd_ac_note:"Dans le tableau 230 V, en aval de l'onduleur ; obligatoire avec paratonnerre, recommandé sinon (site isolé exposé).",
- p_earth:"Mise à la terre et liaison équipotentielle",
- earth_rule:"Liaison équipotentielle ≥ 6 mm² Cu reliant cadres des modules, structures, coffrets, régulateur, onduleur et parafoudres ; continuité ≤ 2 Ω ; conducteur de terre ≥ 16 mm² Cu (25 mm² Cu nu enterré) vers la barrette et le piquet de terre.",
- earth_ref:"Câble H07V-K vert/jaune 6 mm², griffes ou clips de mise à la terre des cadres, barrette de coupure, piquet de terre.",
- earth_note:"Obligatoire : toutes les masses, y compris les cadres des panneaux et leur support, sont reliées à la terre (UTE C 15-712-2 § 6.3).",earth_bom:"Liaison équipotentielle 6 mm² Cu + conducteur de terre 16 mm² + barrette + piquet",
- schema_prot:"Schéma des protections et de la mise à la terre",schema_hint:"Schéma simplifié : coupe-circuits à fusible sur la lame ; disjoncteurs avec croix sur la borne, liaison mécanique en pointillés et déclencheurs thermique (carré non fermé) et magnétique (bosse) sur le pôle protégé uniquement. Le − (en continu) et le neutre (en alternatif) sont toujours coupés mais pas protégés ; neutre et − à gauche ; conducteur PE vert/jaune.",
- sy_spd_dc:"parafoudre DC",sy_spd_ac:"parafoudre AC",sy_frames:"Cadres des modules et structure reliés à la terre",sy_struct:"structure",sy_bat_cab:"coffret batteries",sy_bar:"barrette",sy_rod:"piquet de terre (R ≤ 100 Ω conseillé)",sy_le:"Liaison équipotentielle ≥ 6 mm² Cu — conducteur de terre ≥ 16 mm² Cu",sy_le_short:"terre",
- kuks_title:"Tableaux Ku et Ks (valeurs de référence)",ku_title:"Facteur d'utilisation Ku",ks_title_use:"Facteur de simultanéité Ks selon l'usage",ks_title_n:"Ks d'un tableau selon le nombre de circuits",ku_use:"Utilisation",ks_ncirc:"Nombre de circuits",
- ku_motor:"Moteurs",ku_light:"Éclairage",ku_heat:"Chauffage",ku_socket:"Prises de courant",ku_socket_v:"selon l'usage",
- ks_light:"Éclairage",ks_heat:"Chauffage et conditionnement d'air",ks_socket:"Prises de courant (plus de 20)",ks_lift1:"Ascenseur : moteur le plus puissant",ks_lift2:"Ascenseur : moteur suivant",ks_lift3:"Ascenseur : autres moteurs",
- kuks_ref:"Références : NF C 15-100 ; guide UTE C 15-105 (Ks selon l'usage) ; Guide de l'installation électrique Schneider Electric, chapitre A ; NF EN 61439 (Ks des tableaux). Ku et Ks servent à calculer la puissance appelée (onduleur, câbles, protections)."});
-Object.assign(I18N.en, {t_prot:"Protection",prot_lead:"Array, battery and AC protection, surge protection and earthing, following the French guide UTE C 15-712-2 and NF C 15-100.",
- prot_brand:"Protection brand",dcb_brand:"DC circuit breakers",m_irm:"Module max series fuse I_RM (A)",ng:"Lightning density Ng (strikes/km²/yr)",bldg:"Building type",bldg_hab:"House",bldg_ter:"Commercial / industrial",bldg_sol:"Ground-mounted",lightning:"Lightning rod on the building",yes:"Yes",no:"No",
- tag_ob:"mandatory",tag_rec:"recommended",p_cc:"String fuse disconnectors",p_sec:"Main DC switch-disconnector / breaker (array side)",p_bat_reg:"Controller → battery protection",p_bat_ond:"Battery → inverter protection",pdc:"breaking capacity",
- p_spd_dc:"DC surge protective device (type 2)",p_rcd:"30 mA type A RCBO (inverter output)",p_spd_ac:"AC surge protective device",p_earth:"Earthing and equipotential bonding",
- schema_prot:"Protection and earthing diagram",kuks_title:"Ku and Ks tables (reference values)",ku_title:"Utilisation factor Ku",ks_title_use:"Simultaneity factor Ks by use",ks_title_n:"Panel Ks by number of circuits",ku_use:"Use",ks_ncirc:"Number of circuits",
- ku_motor:"Motors",ku_light:"Lighting",ku_heat:"Heating",ku_socket:"Sockets",ku_socket_v:"depends on use",ks_light:"Lighting",ks_heat:"Heating and air conditioning",ks_socket:"Sockets (more than 20)",ks_lift1:"Lift: largest motor",ks_lift2:"Lift: next motor",ks_lift3:"Lift: other motors",
- sy_spd_dc:"DC SPD",sy_spd_ac:"AC SPD",sy_frames:"frames",sy_struct:"structure",sy_bat_cab:"battery cabinet",sy_bar:"bar",sy_rod:"earth rod (R ≤ 100 Ω advised)",sy_le:"Equipotential bonding ≥ 6 mm² Cu — earthing conductor ≥ 16 mm² Cu",sy_le_short:"earth"});
-Object.assign(I18N.es, {t_prot:"Protecciones",prot_lead:"Protecciones del generador, de las baterías y del lado de alterna, descargadores y puesta a tierra, según la guía francesa UTE C 15-712-2 y la NF C 15-100.",
- prot_brand:"Marca de las protecciones",dcb_brand:"Interruptores automáticos CC",m_irm:"Fusible serie máx. del módulo I_RM (A)",ng:"Densidad de rayos Ng (impactos/km²/año)",bldg:"Tipo de edificio",bldg_hab:"Vivienda",bldg_ter:"Terciario / industrial",bldg_sol:"Instalación en suelo",lightning:"Pararrayos en el edificio",yes:"Sí",no:"No",
- tag_ob:"obligatorio",tag_rec:"recomendado",p_cc:"Seccionadores portafusibles de cadena",p_sec:"Interruptor-seccionador / magnetotérmico general CC (lado paneles)",p_bat_reg:"Protección regulador → batería",p_bat_ond:"Protección batería → inversor",pdc:"poder de corte",
- p_spd_dc:"Descargador de corriente continua (tipo 2)",p_rcd:"Magnetotérmico diferencial 30 mA tipo A (salida inversor)",p_spd_ac:"Descargador de corriente alterna",p_earth:"Puesta a tierra y conexión equipotencial",
- schema_prot:"Esquema de protecciones y puesta a tierra",kuks_title:"Tablas Ku y Ks (valores de referencia)",ku_title:"Factor de utilización Ku",ks_title_use:"Factor de simultaneidad Ks según el uso",ks_title_n:"Ks de un cuadro según el número de circuitos",ku_use:"Uso",ks_ncirc:"Número de circuitos",
- ku_motor:"Motores",ku_light:"Alumbrado",ku_heat:"Calefacción",ku_socket:"Tomas de corriente",ku_socket_v:"según el uso",ks_light:"Alumbrado",ks_heat:"Calefacción y aire acondicionado",ks_socket:"Tomas de corriente (más de 20)",ks_lift1:"Ascensor: motor más potente",ks_lift2:"Ascensor: motor siguiente",ks_lift3:"Ascensor: otros motores",
- sy_spd_dc:"descargador CC",sy_spd_ac:"descargador CA",sy_frames:"marcos",sy_struct:"estructura",sy_bat_cab:"armario baterías",sy_bar:"borne",sy_rod:"pica de tierra (R ≤ 100 Ω aconsejado)",sy_le:"Conexión equipotencial ≥ 6 mm² Cu — conductor de tierra ≥ 16 mm² Cu",sy_le_short:"tierra"});
-Object.assign(I18N.fr, {doc_pv:"Modules photovoltaïques",doc_reg:"Régulateurs de charge",doc_ond:"Onduleurs",doc_bat:"Batteries",t_doc:"Documentation technique",tag_info:"information",
- doc_lead:"Tout le matériel proposé par Solar Duo, avec ses caractéristiques et le lien vers la fiche du fabricant. Cliquez sur une ligne pour la choisir : le matériel retenu est surligné. Les lignes grisées ne conviennent pas à l'installation calculée.",
- doc_auto:"Revenir au choix automatique",datasheet:"Fiche",doc_for:"pour",doc_n:"Nb nécessaires",doc_need:"besoin",doc_at:"en",doc_pcont:"P continue 25 °C",doc_peak:"P crête",doc_ok:"Convient",doc_ref:"Référence",
- doc_nok:"Ne convient pas : tension batterie non prise en charge, tension PV max ou puissance insuffisante",
- doc_prot_hint:"Cliquer sur une ligne choisit la marque des protections (Legrand / Schneider) ou des disjoncteurs courant continu (ABB). Les lignes surlignées sont celles utilisées dans l'installation.",
- w_force_nok:"Le modèle choisi dans le catalogue ({a}) ne convient pas à cette installation : choix automatique conservé.",
- dc_earth:"Négatif batterie",dc_earth_neg:"Relié à la terre (Victron, Wiring Unlimited § 7.7)",dc_earth_float:"Flottant (isolé de la terre)",
- p_negearth:"Liaison du négatif batterie à la terre",
- negearth_rule:"Une seule liaison, au plus près de la batterie, entre le − batterie et la barrette de terre ; conducteur capable de supporter un courant de défaut au moins égal au calibre du fusible batterie : section ≥ {s} mm² Cu (celle du câble batterie).",
- negearth_ref:"Câble vert/jaune de même section que le câble batterie, cosse sertie sur le − batterie (ou le shunt côté batterie).",
- negearth_note:"Victron : « Ground close to the battery. The battery poles are supposed to be safe to touch. » Ne relier ni le + ni le − du champ PV directement à la terre.",
- w_pvneg:"Régulateur MPPT sans isolation PV / batterie : avec le − batterie à la terre, le − du champ PV se retrouve aussi au potentiel de la terre (mise à la terre fonctionnelle d'une polarité, guide UTE C 15-712-2 § 6.2). Vérifiez les prescriptions correspondantes.",
- p_float:"Partie courant continu flottante",float_rule:"Ni le + ni le − ne sont reliés à la terre : un premier défaut d'isolement n'est pas dangereux mais doit être détecté.",float_note:"Protections et sectionnement sur les deux polarités ; un contrôleur d'isolement permet de signaler le premier défaut.",
- sy_negearth:"liaison − batterie / terre"});
-Object.assign(I18N.en, {doc_pv:"PV modules",doc_reg:"Charge controllers",doc_ond:"Inverters",doc_bat:"Batteries",t_doc:"Technical documentation",doc_lead:"All equipment offered by Solar Duo with its data and a link to the manufacturer's datasheet. Click a row to select it: the chosen equipment is highlighted; greyed rows do not suit the calculated system.",
- doc_auto:"Back to automatic choice",datasheet:"Datasheet",doc_for:"for",doc_n:"Units needed",doc_need:"need",doc_at:"at",doc_pcont:"Cont. P 25 °C",doc_peak:"Peak P",doc_ok:"Suitable",doc_ref:"Reference",
- dc_earth:"Battery negative",dc_earth_neg:"Earthed (Victron, Wiring Unlimited § 7.7)",dc_earth_float:"Floating",p_negearth:"Battery negative to earth link",sy_negearth:"battery − / earth link"});
-Object.assign(I18N.es, {doc_pv:"Módulos fotovoltaicos",doc_reg:"Reguladores de carga",doc_ond:"Inversores",doc_bat:"Baterías",t_doc:"Documentación técnica",doc_lead:"Todo el material propuesto por Solar Duo, con sus características y el enlace a la ficha del fabricante. Haga clic en una fila para elegirla: el material elegido queda resaltado; las filas grises no convienen a la instalación calculada.",
- doc_auto:"Volver a la elección automática",datasheet:"Ficha",doc_for:"para",doc_n:"Unidades necesarias",doc_need:"necesidad",doc_at:"en",doc_pcont:"P continua 25 °C",doc_peak:"P pico",doc_ok:"Conviene",doc_ref:"Referencia",
- dc_earth:"Negativo batería",dc_earth_neg:"A tierra (Victron, Wiring Unlimited § 7.7)",dc_earth_float:"Flotante",p_negearth:"Conexión del negativo de batería a tierra",sy_negearth:"conexión − batería / tierra"});
-
-// Matériel du marché et règles du guide UTE C 15-712-2
-Object.assign(I18N.fr, {w_nsconf:"Impossible de respecter à la fois N<sub>s min</sub> = {a} (tension suffisante pour charger les batteries) et la limite de 120 V (N<sub>s max</sub> = {b}) : choisissez un module à V<sub>mp</sub> plus élevé (ex. DualSun FLASH 500, 132 cellules) ou une tension batterie plus basse.",reg_brand:"Marque du régulateur",ond_brand:"Marque de l'onduleur",generic:"Générique (calibre seul)",
- brand_hint:"Le logiciel choisit le plus petit modèle qui convient d'après les fiches techniques des fabricants (puissance PV nominale à la tension batterie, tension PV max, puissance continue à 25 °C). Vérifiez toujours la fiche à jour.",
- model_adv:"Modèle conseillé",f_regsel:"Choix du régulateur",f_ondsel:"Choix de l'onduleur",peak:"crête",g_generic:"Génériques",g_td:"Modules des TD",
- f_voc:"Tension à vide max du champ par grand froid (× 1,2)",voc_cold:"Uoc max du champ (grand froid)",
- w_uoc:"Guide UTE C 15-712-2 § 7.2 : en site isolé, la tension à vide max du champ PV doit rester ≤ 120 V ({a} V). Réduisez le nombre de modules en série.",
- w_noreg:"Aucun régulateur {b} ne convient à cette tension batterie avec Uoc max = {a} V.",
- w_multi:"{n} régulateurs en parallèle : répartir les chaînes de modules entre eux (un régulateur par groupe de chaînes).",
- w_noond:"Aucun onduleur {a} en {u} V n'est assez puissant : passez en 48 V ou prévoyez plusieurs onduleurs (ou un modèle plus gros).",
- w_ks:"Ks et le facteur de charge réduisent l'énergie journalière. Dans la NF C 15-100, ils servent à la puissance appelée (onduleur, câbles, protections) : appliqués à l'énergie, ils risquent de sous-dimensionner panneaux et batteries."});
-Object.assign(I18N.en, {w_nsconf:"Cannot meet both N<sub>s min</sub> = {a} (enough voltage to charge) and the 120 V limit (N<sub>s max</sub> = {b}): choose a module with a higher V<sub>mp</sub> (e.g. DualSun FLASH 500, 132 cells) or a lower battery voltage.",reg_brand:"Controller brand",ond_brand:"Inverter brand",generic:"Generic (rating only)",
- brand_hint:"The software picks the smallest suitable model from the manufacturers' datasheets (nominal PV power at battery voltage, max PV voltage, continuous power at 25 °C). Always check the latest datasheet.",
- model_adv:"Suggested model",f_regsel:"Controller choice",f_ondsel:"Inverter choice",peak:"peak",g_generic:"Generic",g_td:"Exercise modules",
- f_voc:"Array max open-circuit voltage in extreme cold (× 1.2)",voc_cold:"Array Uoc max (cold)",
- w_uoc:"French guide UTE C 15-712-2 § 7.2: off-grid, the array max open-circuit voltage must stay ≤ 120 V ({a} V). Reduce the modules in series.",
- w_noreg:"No {b} controller suits this battery voltage with Uoc max = {a} V.",
- w_multi:"{n} controllers in parallel: split the module strings between them.",
- w_noond:"No {a} inverter at {u} V is powerful enough: switch to 48 V or use several inverters.",
- w_ks:"Ks and the load factor reduce daily energy. They are meant for the demand power (inverter, cables, protection); applied to energy they may undersize panels and batteries."});
-Object.assign(I18N.es, {w_nsconf:"Imposible cumplir a la vez N<sub>s min</sub> = {a} (tensión suficiente para cargar) y el límite de 120 V (N<sub>s max</sub> = {b}): elija un módulo con V<sub>mp</sub> más alta (p. ej. DualSun FLASH 500, 132 células) o una tensión de batería menor.",reg_brand:"Marca del regulador",ond_brand:"Marca del inversor",generic:"Genérico (solo calibre)",
- brand_hint:"El programa elige el modelo más pequeño que conviene según las fichas técnicas de los fabricantes (potencia FV nominal a la tensión de batería, tensión FV máx., potencia continua a 25 °C). Compruebe siempre la ficha actual.",
- model_adv:"Modelo aconsejado",f_regsel:"Elección del regulador",f_ondsel:"Elección del inversor",peak:"pico",g_generic:"Genéricos",g_td:"Módulos de los TD",
- f_voc:"Tensión en vacío máx. del campo con frío extremo (× 1,2)",voc_cold:"Uoc máx. del campo (frío)",
- w_uoc:"Guía francesa UTE C 15-712-2 § 7.2: en instalación aislada, la tensión en vacío máx. del campo FV debe ser ≤ 120 V ({a} V). Reduzca los módulos en serie.",
- w_noreg:"Ningún regulador {b} conviene a esta tensión de batería con Uoc máx. = {a} V.",
- w_multi:"{n} reguladores en paralelo: repartir las cadenas de módulos entre ellos.",
- w_noond:"Ningún inversor {a} en {u} V es suficientemente potente: pase a 48 V o prevea varios inversores.",
- w_ks:"Ks y el factor de carga reducen la energía diaria. Sirven para la potencia demandada (inversor, cables, protecciones); aplicados a la energía pueden subdimensionar paneles y baterías."});
-
-// Vocabulaire des TD (Ech, Esol, Ne, η ph, Ku, Ks, veille…)
-Object.assign(I18N.fr, {
- h_dec:"Esol mois le plus défavorable (Wh/m²/j)",h_sum:"Esol pire mois avril–sept. (Wh/m²/j)",h_year:"Esol moyenne annuelle (Wh/m²/j)",per_avg:"Moyenne annuelle",
- ir_used:"Énergie solaire journalière Esol",ne:"Nombre d'heures équivalentes Ne",
- c_v:"Veille (W)",c_per:"Période",per_J:"J (h/jour)",per_S:"S (h/sem.)",per_hint:"J : durée par jour — S : durée par semaine",
- fc:"Facteur de charge fc (foisonnement)",loads_hint:"Ku : facteur d'utilisation ; Ks : facteur de simultanéité ; période S = durée par semaine (÷ 7). La veille est comptée sur le reste de la journée (24 h − durée). Le facteur de charge s'applique au total.",
- f_row:"Énergie d'un récepteur",f_e:"Énergie journalière nécessaire Ech",f_ne:"Nombre d'heures équivalentes Ne",e_day:"Énergie journalière Ech",
- k:"Rendement de l'installation η ph",k_hint:"η ph = 75 % : pertes dans le générateur (salissure, température…), le régulateur, la batterie et l'onduleur. Tension conseillée : 12 V jusqu'à 500 Wc, 24 V jusqu'à 2 000 Wc, 48 V au-delà.",
- eta_ond:"Rendement de l'onduleur η (courant côté batteries)",
- bat_hint:"D = 0,7 en plomb (50 à 70 % ; plus la décharge est profonde, plus la durée de vie diminue), 0,8 en lithium. Autonomie : 2 à 5 jours.",
- b_rate:"Capacité donnée pour",c50:"Capacité si décharge 50 %",icc:"Icc du parc (NF C 15-100 : 10 × Cn)",daily:"Décharge journalière",
- w_pb_d:"En plomb, une décharge supérieure à 80 % réduit fortement la durée de vie.",
- cpl:"Couplages",cpl_pv:"Couplage des modules",cpl_bat:"Couplage des batteries",to_reg:"vers le régulateur",branches:"branches en parallèle",
- examples:"Exemples de TD",ex_none:"— Charger un exemple —",ex_caravelle:"Petite résidence (TD Phare de la Caravelle)",ex_pavillon:"Pavillon F4 à Tarbes (TDI)",ex_ombriere:"Ombrière solaire, recharge VE (Martinique)",
- ex_loaded:"Exemple chargé : vérifiez les valeurs dans chaque onglet.",
- a_fluo:"Lampe fluo-compacte 13 W",a_phare:"Lampe phare 150 W",a_coffre:"Coffre réfrigéré 130/140 L",a_reveil:"Radio-réveil",a_dish:"Lave-vaisselle",a_dryer:"Sèche-linge",
- a_oven:"Four",a_induc:"Plaque à induction",a_vacuum:"Aspirateur",a_iron:"Fer à repasser",a_boiler:"Chauffe-eau électrique",a_ve:"Recharge véhicule électrique (mode 3)"
-});
-Object.assign(I18N.en, {
- h_dec:"Esol worst month (Wh/m²/day)",h_sum:"Esol worst month Apr–Sep (Wh/m²/day)",h_year:"Esol yearly average (Wh/m²/day)",per_avg:"Yearly average",
- ir_used:"Daily solar energy Esol",ne:"Equivalent sun hours Ne",
- c_v:"Standby (W)",c_per:"Period",per_J:"D (h/day)",per_S:"W (h/week)",per_hint:"D: time per day — W: time per week",
- fc:"Load factor fc (diversity)",loads_hint:"Ku: utilisation factor; Ks: simultaneity factor; period W = time per week (÷ 7). Standby is counted over the rest of the day (24 h − time). The load factor applies to the total.",
- f_row:"Energy of one load",f_e:"Daily energy needed Ech",f_ne:"Equivalent sun hours Ne",e_day:"Daily energy Ech",
- k:"System efficiency η ph",k_hint:"η ph = 75%: losses in the array (dirt, temperature…), controller, battery and inverter. Suggested voltage: 12 V up to 500 Wp, 24 V up to 2,000 Wp, 48 V above.",
- eta_ond:"Inverter efficiency η (battery-side current)",
- bat_hint:"D = 0.7 for lead-acid (50 to 70%; the deeper the discharge, the shorter the life), 0.8 for lithium. Autonomy: 2 to 5 days.",
- b_rate:"Capacity rated at",c50:"Capacity at 50% discharge",icc:"Bank short-circuit current (10 × Cn)",daily:"Daily discharge",
- w_pb_d:"With lead-acid, discharge above 80% greatly shortens battery life.",
- cpl:"Wiring",cpl_pv:"Module wiring",cpl_bat:"Battery wiring",to_reg:"to the controller",branches:"parallel branches",
- examples:"Worked examples",ex_none:"— Load an example —",ex_caravelle:"Small home (Caravelle lighthouse exercise)",ex_pavillon:"Family house in Tarbes",ex_ombriere:"Solar carport, EV charging (Martinique)",
- ex_loaded:"Example loaded: check the values in each tab.",
- a_fluo:"Compact fluorescent lamp 13 W",a_phare:"Lighthouse lamp 150 W",a_coffre:"Chest fridge 130/140 L",a_reveil:"Clock radio",a_dish:"Dishwasher",a_dryer:"Tumble dryer",
- a_oven:"Oven",a_induc:"Induction hob",a_vacuum:"Vacuum cleaner",a_iron:"Iron",a_boiler:"Electric water heater",a_ve:"EV charging (mode 3)"
-});
-Object.assign(I18N.es, {
- h_dec:"Esol peor mes (Wh/m²/día)",h_sum:"Esol peor mes abr–sep (Wh/m²/día)",h_year:"Esol media anual (Wh/m²/día)",per_avg:"Media anual",
- ir_used:"Energía solar diaria Esol",ne:"Horas solares equivalentes Ne",
- c_v:"Reposo (W)",c_per:"Periodo",per_J:"D (h/día)",per_S:"S (h/sem.)",per_hint:"D: tiempo por día — S: tiempo por semana",
- fc:"Factor de carga fc",loads_hint:"Ku: factor de utilización; Ks: factor de simultaneidad; periodo S = tiempo por semana (÷ 7). El reposo se cuenta el resto del día (24 h − tiempo). El factor de carga se aplica al total.",
- f_row:"Energía de un receptor",f_e:"Energía diaria necesaria Ech",f_ne:"Horas solares equivalentes Ne",e_day:"Energía diaria Ech",
- k:"Rendimiento de la instalación η ph",k_hint:"η ph = 75 %: pérdidas en el generador (suciedad, temperatura…), el regulador, la batería y el inversor. Tensión aconsejada: 12 V hasta 500 Wp, 24 V hasta 2000 Wp, 48 V por encima.",
- eta_ond:"Rendimiento del inversor η (corriente lado baterías)",
- bat_hint:"D = 0,7 en plomo (50 a 70 %; cuanto más profunda la descarga, menor la vida útil), 0,8 en litio. Autonomía: 2 a 5 días.",
- b_rate:"Capacidad dada para",c50:"Capacidad con descarga del 50 %",icc:"Icc del banco (10 × Cn)",daily:"Descarga diaria",
- w_pb_d:"En plomo, una descarga superior al 80 % reduce mucho la vida útil.",
- cpl:"Conexionado",cpl_pv:"Conexionado de los módulos",cpl_bat:"Conexionado de las baterías",to_reg:"hacia el regulador",branches:"ramas en paralelo",
- examples:"Ejemplos de TD",ex_none:"— Cargar un ejemplo —",ex_caravelle:"Pequeña vivienda (TD Faro de la Caravelle)",ex_pavillon:"Chalet F4 en Tarbes",ex_ombriere:"Pérgola solar, recarga VE (Martinica)",
- ex_loaded:"Ejemplo cargado: compruebe los valores en cada pestaña.",
- a_fluo:"Lámpara fluocompacta 13 W",a_phare:"Lámpara de faro 150 W",a_coffre:"Arcón frigorífico 130/140 L",a_reveil:"Radio despertador",a_dish:"Lavavajillas",a_dryer:"Secadora",
- a_oven:"Horno",a_induc:"Placa de inducción",a_vacuum:"Aspiradora",a_iron:"Plancha",a_boiler:"Termo eléctrico",a_ve:"Recarga vehículo eléctrico (modo 3)"
-});
+/* ---------- Traductions : tools/lang/*.json, une langue par fichier ---------- */
+const I18N = %%I18N%%;
+const LANGS = [["fr","Français"],["en","English"],["es","Español"],["pt","Português"],["de","Deutsch"],["it","Italiano"],["el","Ελληνικά"],["sq","Shqip"],["uk","Українська"],["ru","Русский"],["ar","العربية"],["zh","中文"]];
 let lang = "fr";
-const t = (k, o) => { let s = (I18N[lang] && I18N[lang][k]) || I18N.fr[k] || k; if (o) for (const x in o) s = s.replace("{"+x+"}", o[x]); return s; };
+const t = (k, o) => { let s = (I18N[lang] && I18N[lang][k]) || I18N.fr[k] || k; if (o) for (const x in o) s = s.replace("{"+x+"}", o[x]); return lang === "ar" ? bidiU(s) : s; };
+const bidiU = s => s.replace(/<[^>]+>|\u2066[^\u2069]*\u2069|(?:[≥≤<>≈±−+-]\s?)?\d[\d.,×\/–]*(?:[\s\u00a0\u202f]\d{3})*[\s\u00a0\u202f]?(?:%|°C?|mm²|m²|km²?|[mkM]?[WVA]h?p?c?|k?VA|mA|kA|kWh|h|Hz|Ω|kg|ms|m)(?![A-Za-z²])/g, m => m[0] === "<" || m[0] === "\u2066" ? m : "\u2066" + m + "\u2069");
 
-Object.assign(I18N.en, {
- prot_hint:"Ng: lightning flash density map (Météorage in France). I_RM: “maximum series fuse rating” on the module datasheet. References come from manufacturer catalogues: check availability and the current datasheet.",
- no_ref:"No suitable reference in this range: see the note.",
- p_cc_note:"Floating DC side: one fuse on each polarity of each string; the fuse holder provides both isolation and reverse-current protection.",
- p_cc_note_neg:"− connected to earth: 2-pole fuse holder, fuse on the + only; the − is isolated but not protected, like a neutral.",
- or_2x1p:"(or C60H-DC 1P on the + and isolation of the −)",
- leg_cc:"Legrand PV fuse holder",sch_cc:"Schneider TeSys fuse holder",cart_gpv:"gPV 10×38 fuse",
- w_leg20:"Legrand: 10×38 PV fuse holders are limited to 20 A, not enough here (I_n ≥ {a} A). Choose Schneider (DF101PV 32 A) or modules with a lower I_sc.",
- w_fuse:"No fuse rating meets 1.5 × I_sc ≤ I_n ≤ min(2 × I_sc ; I_RM) ({a} to {b} A): check I_RM on the module datasheet.",
- p_sec_note:"On-load isolation of both polarities as close as possible to the controller; emergency switching of the PV array.",
- range_63:"range up to 63 A",
- p_sec_big:"Rating > 63 A: high-current DC switch-disconnector (e.g. Legrand Vistop 1000 V⎓, 32 to 125 A) or split the array into several groups — rating ≥ {a} A.",
- per_group:"one per controller: {n} groups of {c} strings",
- p_bat_note:"2-pole: isolates + and −, only the + is protected. As close as possible to the battery. Estimated short-circuit current (≈ 10 × C for lead-acid, 20 to 30 × C for lithium): use the manufacturer's value to check the breaking capacity.",
- p_bat_big:"Rating > 63 A or I_sc > 10 kA: NH gG fuse (or MEGA/ANL battery fuse) with a fuse switch-disconnector base, or a DC moulded-case circuit breaker — rating ≥ {a} A.",
- p_spd_dc_note:"As close as possible to the controller, between each polarity and earth. 600/800 V⎓ models are suitable (U_cpv ≥ U_oc max); for 12/24/48 V a low-voltage model gives a lower protection level U_p.",
- with_rod:"lightning rod: mandatory",spd_t2:"type 2",spd_t1:"type 1+2 surge protector (iPRF1 range)",
- rcd_typeA:"type A (also detects rectified fault currents from electronic appliances)",
- dd_name:"RCBO (residual current breaker)",or_id:"or residual current switch",
- p_rcd_note:"Protection of people on the 230 V side: the inverter output neutral is connected to earth (depending on the inverter model and the earthing system); all circuits are protected by a 30 mA RCD.",
- spd_ac_rod:"Building with a lightning rod: a type 1 surge protector is mandatory at the head of the board (NF C 15-100).",
- p_spd_ac_note:"In the 230 V board, downstream of the inverter; mandatory with a lightning rod, recommended otherwise (exposed off-grid site).",
- earth_rule:"Equipotential bonding ≥ 6 mm² Cu linking module frames, structures, enclosures, controller, inverter and surge protectors; continuity ≤ 2 Ω; earthing conductor ≥ 16 mm² Cu (25 mm² bare Cu if buried) to the earth bar and earth rod.",
- earth_ref:"H07V-K green/yellow 6 mm² cable, frame earthing clips, test link, earth rod.",
- earth_note:"Mandatory: all exposed conductive parts, including the panel frames and their mounting structure, are connected to earth (UTE C 15-712-2 § 6.3).",
- earth_bom:"6 mm² Cu equipotential bonding + 16 mm² earthing conductor + earth bar + earth rod",
- schema_hint:"Simplified diagram: fuse holders with the fuse on the blade; circuit breakers with a cross on the terminal, dashed mechanical link, thermal (open square) and magnetic (bump) releases on the protected pole only. The − (DC) and the neutral (AC) are always switched but not protected; neutral and − on the left; green/yellow PE conductor.",
- kuks_ref:"References: NF C 15-100; guide UTE C 15-105 (Ks by use); Schneider Electric Electrical Installation Guide, chapter A; EN 61439 (Ks of switchboards). Ku and Ks give the demand power (inverter, cables, protection).",
- tag_info:"information",
- doc_nok:"Not suitable: battery voltage not supported, PV voltage or power too low",
- doc_prot_hint:"Clicking a row selects the protection brand (Legrand / Schneider) or the DC breakers (ABB). Highlighted rows are the ones used in the system.",
- w_force_nok:"The model chosen in the catalogue ({a}) does not suit this system: automatic choice kept.",
- negearth_rule:"A single connection, as close as possible to the battery, between battery − and the earth bar; conductor able to carry a fault current at least equal to the battery fuse rating: cross-section ≥ {s} mm² Cu (that of the battery cable).",
- negearth_ref:"Green/yellow cable of the same cross-section as the battery cable, crimped lug on battery − (or on the battery side of the shunt).",
- negearth_note:"Victron: “Ground close to the battery. The battery poles are supposed to be safe to touch.” Never connect the PV + or − directly to earth.",
- w_pvneg:"MPPT controller without PV / battery isolation: with battery − earthed, the PV − is also at earth potential (functional earthing of one polarity, guide UTE C 15-712-2 § 6.2). Check the corresponding requirements.",
- p_float:"Floating DC side",
- float_rule:"Neither + nor − is connected to earth: a first insulation fault is not dangerous but must be detected.",
- float_note:"Protection and isolation on both polarities; an insulation monitor reports the first fault."
-});
-Object.assign(I18N.es, {
- prot_hint:"Ng: mapa de densidad de rayos (Météorage en Francia). I_RM: «maximum series fuse rating» en la ficha del módulo. Las referencias proceden de los catálogos de los fabricantes: compruebe la disponibilidad y la ficha actualizada.",
- no_ref:"No hay referencia adecuada en la gama: ver la nota.",
- p_cc_note:"Lado de continua flotante: un fusible en cada polaridad de cada cadena; el portafusibles asegura a la vez el seccionamiento y la protección contra corrientes inversas.",
- p_cc_note_neg:"− conectado a tierra: portafusibles bipolar, fusible solo en el +; el − se secciona pero no se protege, como un neutro.",
- or_2x1p:"(o C60H-DC 1P en el + y corte del −)",
- leg_cc:"Portafusibles Legrand FV",sch_cc:"Portafusibles Schneider TeSys",cart_gpv:"fusible gPV 10×38",
- w_leg20:"Legrand: los portafusibles FV 10×38 están limitados a 20 A, insuficiente aquí (I_n ≥ {a} A). Elija Schneider (DF101PV 32 A) o módulos con I_sc más baja.",
- w_fuse:"Ningún calibre de fusible cumple 1,5 × I_sc ≤ I_n ≤ mín(2 × I_sc ; I_RM) ({a} a {b} A): compruebe I_RM en la ficha del módulo.",
- p_sec_note:"Corte en carga de las dos polaridades lo más cerca posible del regulador; dispositivo de corte de emergencia del generador FV.",
- range_63:"gama hasta 63 A",
- p_sec_big:"Calibre > 63 A: interruptor-seccionador de continua de alta intensidad (p. ej. Legrand Vistop 1000 V⎓, 32 a 125 A) o repartir el campo en varios grupos — calibre ≥ {a} A.",
- per_group:"uno por regulador: {n} grupos de {c} cadenas",
- p_bat_note:"Bipolar: corta el + y el −, solo el + está protegido. Lo más cerca posible de la batería. Corriente de cortocircuito estimada (≈ 10 × C en plomo, 20 a 30 × C en litio): use el valor del fabricante para comprobar el poder de corte.",
- p_bat_big:"Calibre > 63 A o I_cc > 10 kA: fusible NH gG (o fusible de batería tipo MEGA/ANL) con base seccionadora, o interruptor automático de caja moldeada de continua — calibre ≥ {a} A.",
- p_spd_dc_note:"Lo más cerca posible del regulador, entre cada polaridad y tierra. Los modelos de 600/800 V⎓ sirven (U_cpv ≥ U_oc máx); para 12/24/48 V, un modelo de baja tensión tiene un nivel de protección U_p más bajo.",
- with_rod:"pararrayos: obligatorio",spd_t2:"tipo 2",spd_t1:"descargador tipo 1+2 (gama iPRF1)",
- rcd_typeA:"tipo A (detecta también las corrientes de defecto rectificadas de los aparatos electrónicos)",
- dd_name:"interruptor magnetotérmico diferencial",or_id:"o interruptor diferencial",
- p_rcd_note:"Protección de las personas en el lado de 230 V: el neutro de salida del inversor se conecta a tierra (según el modelo de inversor y el esquema de conexión a tierra); todos los circuitos están protegidos por un diferencial de 30 mA.",
- spd_ac_rod:"Edificio con pararrayos: descargador tipo 1 obligatorio en la cabecera del cuadro (NF C 15-100).",
- p_spd_ac_note:"En el cuadro de 230 V, aguas abajo del inversor; obligatorio con pararrayos, recomendado en otro caso (sitio aislado expuesto).",
- earth_rule:"Conexión equipotencial ≥ 6 mm² Cu que une los marcos de los módulos, estructuras, cajas, regulador, inversor y descargadores; continuidad ≤ 2 Ω; conductor de tierra ≥ 16 mm² Cu (25 mm² Cu desnudo enterrado) hasta la pletina y la pica de tierra.",
- earth_ref:"Cable H07V-K verde/amarillo 6 mm², grapas o clips de puesta a tierra de los marcos, pletina de seccionamiento, pica de tierra.",
- earth_note:"Obligatorio: todas las masas, incluidos los marcos de los paneles y su soporte, se conectan a tierra (UTE C 15-712-2 § 6.3).",
- earth_bom:"Conexión equipotencial 6 mm² Cu + conductor de tierra 16 mm² + pletina + pica",
- schema_hint:"Esquema simplificado: portafusibles con el fusible sobre la cuchilla; interruptores automáticos con cruz en el borne, enlace mecánico en línea discontinua y disparadores térmico (cuadrado abierto) y magnético (joroba) solo en el polo protegido. El − (en continua) y el neutro (en alterna) siempre se cortan pero no se protegen; neutro y − a la izquierda; conductor PE verde/amarillo.",
- kuks_ref:"Referencias: NF C 15-100; guía UTE C 15-105 (Ks según el uso); Guía de la instalación eléctrica de Schneider Electric, capítulo A; EN 61439 (Ks de los cuadros). Ku y Ks sirven para calcular la potencia demandada (inversor, cables, protecciones).",
- tag_info:"información",
- doc_nok:"No conviene: tensión de batería no admitida, tensión FV máx o potencia insuficiente",
- doc_prot_hint:"Al hacer clic en una fila se elige la marca de las protecciones (Legrand / Schneider) o de los interruptores de continua (ABB). Las filas resaltadas son las que se usan en la instalación.",
- w_force_nok:"El modelo elegido en el catálogo ({a}) no conviene a esta instalación: se mantiene la elección automática.",
- negearth_rule:"Una sola conexión, lo más cerca posible de la batería, entre el − de la batería y la pletina de tierra; conductor capaz de soportar una corriente de defecto al menos igual al calibre del fusible de batería: sección ≥ {s} mm² Cu (la del cable de batería).",
- negearth_ref:"Cable verde/amarillo de la misma sección que el cable de batería, terminal crimpado en el − de la batería (o en el lado batería del shunt).",
- negearth_note:"Victron: «Ground close to the battery. The battery poles are supposed to be safe to touch.» No conecte nunca el + ni el − del campo FV directamente a tierra.",
- w_pvneg:"Regulador MPPT sin aislamiento FV / batería: con el − de batería a tierra, el − del campo FV queda también al potencial de tierra (puesta a tierra funcional de una polaridad, guía UTE C 15-712-2 § 6.2). Compruebe los requisitos correspondientes.",
- p_float:"Lado de continua flotante",
- float_rule:"Ni el + ni el − están conectados a tierra: un primer defecto de aislamiento no es peligroso pero debe detectarse.",
- float_note:"Protecciones y seccionamiento en las dos polaridades; un controlador de aislamiento señala el primer defecto."
-});
-/* Réglages d'interface (mêmes choix que CÂBLE DUO et LUX DUO) et mise à jour */
-Object.assign(I18N.fr,{
- help_tab:"Aide",help_title:"Aide de Solar Duo",help_notice:"Ouvrir la notice complète",help_site:"Site de Solar Duo",
- help_steps:"La démarche",help_tips:"Astuces",help_about:"À propos",
- help_s:["<b>Projet et site</b> : type d'installation (site isolé ou raccordé au réseau), lieu et ensoleillement.","<b>Bilan énergétique</b> : les appareils, leur puissance et leur durée d'utilisation ; Ku et Ks pour la puissance appelée.","<b>Panneaux</b> : puissance crête, nombre de modules en série et en parallèle.","<b>Batteries</b> : capacité selon l'autonomie et la profondeur de décharge.","<b>Régulateur et onduleur</b>, puis <b>Câbles</b> : sections et chutes de tension.","<b>Protections</b> : fusibles, sectionnement, disjoncteurs, parafoudres, différentiel et mise à la terre.","<b>Documentation technique</b> pour choisir le matériel, puis <b>Synthèse</b> à imprimer."],
- help_t:["Chaque résultat affiche sa formule avec les valeurs : l'élève peut refaire le calcul.","Pour commencer vite : « Exemples de TD » dans l'onglet Projet et site.","Enregistrer crée un fichier .solarduo à rouvrir plus tard ; Imprimer / PDF sort la synthèse.","⚙ Réglages : thème, couleurs, taille du texte, boutons en relief.","F1 ouvre cette aide ; Échap ferme les fenêtres."],
- upd_msg:"Une nouvelle version de Solar Duo est disponible : {v}.",upd_dl:"Télécharger",
- upd_title:"Mise à jour disponible",upd_sub:"Version {v} — vous avez la version {c}.",upd_install:"Installer maintenant",upd_later:"Plus tard",
- upd_skip:"Ignorer cette version",upd_site:"Voir sur le site",upd_news:"Nouveautés",upd_dling:"Téléchargement… {p}",upd_launch:"L'installeur se lance ; Solar Duo va se fermer.",
- upd_opened:"Le fichier est téléchargé et ouvert. Suivez l'installation, puis relancez Solar Duo.",upd_mac:"Le fichier est téléchargé : glissez « Solar Duo » dans le dossier Applications pour remplacer l'ancienne version.",
- upd_err:"Le téléchargement a échoué. Vous pouvez télécharger la version depuis le site.",upd_check:"Rechercher une mise à jour",upd_none:"Solar Duo est à jour (version {v}).",upd_off:"Impossible de joindre GitHub. Vérifiez la connexion Internet.",
- upd_auto:"Rechercher les mises à jour au démarrage",
- btn_settings:"Réglages",set_title:"Réglages",set_lang:"Langue",set_preset:"Thème",set_text:"Taille du texte",set_round:"Coins",
- set_acc:"Couleur principale (onglets, repères, bouton Imprimer)",set_acc2:"Couleur secondaire (résultats, boutons actifs)",
- set_bg:"Fond",set_panel:"Panneaux",set_head:"Barre des onglets",set_paper:"Papier des schémas",set_relief:"Boutons en relief",set_anim:"Animations",
- set_reset:"Couleurs par défaut",set_close:"Fermer",set_custom:"Couleur personnalisée",set_colors:"Couleurs",
- th_auto:"Automatique",th_clair:"Clair",th_sombre:"Sombre",th_ardoise:"Ardoise",th_nuit:"Bleu nuit",th_sable:"Sable",th_foret:"Forêt",th_contraste:"Contraste élevé",th_ciel:"Ciel d'Argentine",
- o_ts_s:"Petite",o_ts_m:"Normale",o_ts_l:"Grande",o_r0:"Carrés",o_r1:"Arrondis",o_r2:"Très arrondis",o_p_white:"Blanc",o_p_cream:"Crème",o_p_blue:"Calque bleuté"
-});
-Object.assign(I18N.en,{
- help_tab:"Help",help_title:"Solar Duo help",help_notice:"Open the full user guide",help_site:"Solar Duo website",
- help_steps:"The method",help_tips:"Tips",help_about:"About",
- help_s:["<b>Project & site</b>: type of system (off-grid or grid-connected), location and solar resource.","<b>Energy balance</b>: appliances, power and hours of use; Ku and Ks for the demand power.","<b>Panels</b>: peak power, number of modules in series and in parallel.","<b>Batteries</b>: capacity from autonomy and depth of discharge.","<b>Charge controller & inverter</b>, then <b>Cables</b>: cross-sections and voltage drops.","<b>Protection</b>: fuses, isolation, circuit breakers, surge protectors, RCD and earthing.","<b>Technical documentation</b> to choose the equipment, then the <b>Summary</b> to print."],
- help_t:["Every result shows its formula with the values, so students can redo the calculation.","To start quickly: “Worked examples” in the Project & site tab.","Save creates a .solarduo file to reopen later; Print / PDF prints the summary.","⚙ Settings: theme, colours, text size, raised buttons.","F1 opens this help; Esc closes windows."],
- upd_msg:"A new version of Solar Duo is available: {v}.",upd_dl:"Download",
- upd_title:"Update available",upd_sub:"Version {v} — you have version {c}.",upd_install:"Install now",upd_later:"Later",
- upd_skip:"Skip this version",upd_site:"See on the website",upd_news:"What's new",upd_dling:"Downloading… {p}",upd_launch:"The installer is starting; Solar Duo will close.",
- upd_opened:"The file has been downloaded and opened. Follow the installation, then restart Solar Duo.",upd_mac:"The file has been downloaded: drag “Solar Duo” into the Applications folder to replace the old version.",
- upd_err:"The download failed. You can download the new version from the website.",upd_check:"Check for updates",upd_none:"Solar Duo is up to date (version {v}).",upd_off:"Cannot reach GitHub. Check your Internet connection.",
- upd_auto:"Check for updates at startup",
- btn_settings:"Settings",set_title:"Settings",set_lang:"Language",set_preset:"Theme",set_text:"Text size",set_round:"Corners",
- set_acc:"Main colour (tabs, markers, Print button)",set_acc2:"Second colour (results, active buttons)",
- set_bg:"Background",set_panel:"Panels",set_head:"Tab bar",set_paper:"Diagram paper",set_relief:"Raised buttons",set_anim:"Animations",
- set_reset:"Default colours",set_close:"Close",set_custom:"Custom colour",set_colors:"Colours",
- th_auto:"Automatic",th_clair:"Light",th_sombre:"Dark",th_ardoise:"Slate",th_nuit:"Midnight blue",th_sable:"Sand",th_foret:"Forest",th_contraste:"High contrast",th_ciel:"Argentine sky",
- o_ts_s:"Small",o_ts_m:"Normal",o_ts_l:"Large",o_r0:"Square",o_r1:"Rounded",o_r2:"Very rounded",o_p_white:"White",o_p_cream:"Cream",o_p_blue:"Blue tracing"
-});
-Object.assign(I18N.es,{
- help_tab:"Ayuda",help_title:"Ayuda de Solar Duo",help_notice:"Abrir el manual completo",help_site:"Sitio de Solar Duo",
- help_steps:"El método",help_tips:"Consejos",help_about:"Acerca de",
- help_s:["<b>Proyecto y sitio</b>: tipo de instalación (aislada o conectada a la red), lugar e irradiación.","<b>Balance energético</b>: los aparatos, su potencia y sus horas de uso; Ku y Ks para la potencia demandada.","<b>Paneles</b>: potencia pico, número de módulos en serie y en paralelo.","<b>Baterías</b>: capacidad según la autonomía y la profundidad de descarga.","<b>Regulador e inversor</b>, luego <b>Cables</b>: secciones y caídas de tensión.","<b>Protecciones</b>: fusibles, seccionamiento, interruptores automáticos, descargadores, diferencial y puesta a tierra.","<b>Documentación técnica</b> para elegir el material y luego la <b>Síntesis</b> para imprimir."],
- help_t:["Cada resultado muestra su fórmula con los valores: el alumno puede rehacer el cálculo.","Para empezar rápido: «Ejemplos» en la pestaña Proyecto y sitio.","Guardar crea un archivo .solarduo para abrirlo más tarde; Imprimir / PDF imprime la síntesis.","⚙ Ajustes: tema, colores, tamaño del texto, botones en relieve.","F1 abre esta ayuda; Esc cierra las ventanas."],
- upd_msg:"Hay una nueva versión de Solar Duo disponible: {v}.",upd_dl:"Descargar",
- upd_title:"Actualización disponible",upd_sub:"Versión {v}: usted tiene la versión {c}.",upd_install:"Instalar ahora",upd_later:"Más tarde",
- upd_skip:"Omitir esta versión",upd_site:"Ver en el sitio",upd_news:"Novedades",upd_dling:"Descargando… {p}",upd_launch:"El instalador se inicia; Solar Duo se cerrará.",
- upd_opened:"El archivo se ha descargado y abierto. Siga la instalación y vuelva a abrir Solar Duo.",upd_mac:"El archivo se ha descargado: arrastre «Solar Duo» a la carpeta Aplicaciones para sustituir la versión anterior.",
- upd_err:"La descarga ha fallado. Puede descargar la nueva versión desde el sitio.",upd_check:"Buscar actualizaciones",upd_none:"Solar Duo está actualizado (versión {v}).",upd_off:"No se puede conectar con GitHub. Compruebe la conexión a Internet.",
- upd_auto:"Buscar actualizaciones al iniciar",
- btn_settings:"Ajustes",set_title:"Ajustes",set_lang:"Idioma",set_preset:"Tema",set_text:"Tamaño del texto",set_round:"Esquinas",
- set_acc:"Color principal (pestañas, marcas, botón Imprimir)",set_acc2:"Color secundario (resultados, botones activos)",
- set_bg:"Fondo",set_panel:"Paneles",set_head:"Barra de pestañas",set_paper:"Papel de los esquemas",set_relief:"Botones en relieve",set_anim:"Animaciones",
- set_reset:"Colores por defecto",set_close:"Cerrar",set_custom:"Color personalizado",set_colors:"Colores",
- th_auto:"Automático",th_clair:"Claro",th_sombre:"Oscuro",th_ardoise:"Pizarra",th_nuit:"Azul noche",th_sable:"Arena",th_foret:"Bosque",th_contraste:"Alto contraste",th_ciel:"Cielo argentino",
- o_ts_s:"Pequeño",o_ts_m:"Normal",o_ts_l:"Grande",o_r0:"Rectas",o_r1:"Redondeadas",o_r2:"Muy redondeadas",o_p_white:"Blanco",o_p_cream:"Crema",o_p_blue:"Calco azulado"
-});
 /* ---------- État ---------- */
 function defaults(){
   return {
@@ -891,24 +447,24 @@ function defaults(){
     protBrand:"legrand", dcbBrand:"schneider", mIrm:25, ng:2.5, bldg:"hab", lightning:0, dcEarth:"neg", regForce:"", ondForce:""
   };
 }
+%%VILLES%%
+%%LOUPE%%
 let S = defaults();
 let tab = 0;
 
 /* ---------- Utilitaires ---------- */
 const $ = id => document.getElementById(id);
-const LOC = () => lang==="en" ? "en-GB" : lang;
-const fixEn = s => lang==="en" ? s.replace(/,/g, "\u202f") : s;
-const num = (x, d=0) => fixEn((isFinite(x) ? Number(x) : 0).toLocaleString(LOC(), {minimumFractionDigits:d, maximumFractionDigits:d}));
-const nf = (x, d=2) => { // nombre "propre" pour les formules
-  if (!isFinite(x)) return "—";
-  const r = Math.round(x * 10**d) / 10**d; return fixEn(r.toLocaleString(LOC(), {maximumFractionDigits:d}));
-};
+const DEC = () => lang==="en" || lang==="zh" ? "." : ",";
+const fmtN = (x, o) => (isFinite(x) ? Number(x) : 0).toLocaleString("en-US", o).replace(/,/g, "\u202f").replace(".", DEC());
+const num = (x, d=0) => fmtN(x, {minimumFractionDigits:d, maximumFractionDigits:d});
+const nf = (x, d=2) => fmtN(Math.round(x * 10**d) / 10**d, {maximumFractionDigits:d}); // nombre "propre" pour les formules
 const nextStd = (v, list) => list.find(x => x >= v - 1e-9) ?? null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const loadName = L => L.n || (L.k ? t(L.k) : t("new_line"));
+const loadName = L => L.k && (lang !== "fr" || !L.n) ? t(L.k) : L.n || t("new_line");
 const U = s => String(s).replace(/\/j\b/g, t("u_d")).replace(/\/an\b/g, t("u_y")).replace(/Wc\b/g, t("u_wc"));
 const kpi = (label, val, sub, gold) => `<div class="kpi${gold?" g":""}"><span>${label}</span><b>${U(val)}</b>${sub?`<i>${U(sub)}</i>`:""}</div>`;
-const fml = (title, expr) => { let e = U(expr); if (lang==="en") e = e.replace(/(\d),(\d)/g, "$1.$2").replace(/ à /g, " – "); else if (lang==="es") e = e.replace(/ à /g, " a "); return `<div class="formula"><span class="t">${title}</span>${e}</div>`; };
+const locNum = e => { if (DEC() === ".") e = e.replace(/(\d),(\d)/g, "$1.$2"); return lang==="fr" ? e : e.replace(/Nbre/g, "n").replace(/>veille</g, ">0<").replace(/>rég</g, ">r<").replace(/ à /g, lang==="es" ? " a " : " – "); };
+const fml = (title, expr) => `<div class="formula"><span class="t">${title}</span>${locNum(U(expr))}</div>`;
 const msg = (type, txt) => `<div class="msg ${type}">${String(txt).replace(/\b([IUC])_([A-Za-z]+)/g, "$1<sub>$2</sub>")}</div>`;
 
 /* ---------- Calculs ---------- */
@@ -1066,7 +622,7 @@ function cable(key, L, du, I, U, id){
   const s = U>0 ? RHO * 2 * L * I / (du/100 * U) : 0;
   const std = nextStd(Math.max(s, key==="l_pv"||key==="l_inv" ? 4 : 1.5), SEC_STD) || SEC_STD[SEC_STD.length-1];
   const real = U>0 ? RHO * 2 * L * I / std / U * 100 : 0;
-  const f = fml(`${t("f_s")} — ${t(key)}`, `S = ρ × 2L × I / (ΔU × U) = 0,023 × 2 × ${nf(L,1)} × ${nf(I,1)} / (${nf(du/100,3)} × ${nf(U,1)}) = ${nf(s,2)} mm² → <b>${String(std).replace(".",lang==="en"?".":",")} mm²</b>`);
+  const f = fml(`${t("f_s")} — ${t(key)}`, `S = ρ × 2L × I / (ΔU × U) = 0,023 × 2 × ${nf(L,1)} × ${nf(I,1)} / (${nf(du/100,3)} × ${nf(U,1)}) = ${nf(s,2)} mm² → <b>${String(std).replace(".",DEC())} mm²</b>`);
   return {key, L, du, I, U, s, std, real, f, id};
 }
 
@@ -1076,33 +632,41 @@ const TAB_KEYS = ["t_site","t_loads","t_pv","t_bat","t_conv","t_cab","t_prot","t
 const SUM_TAB = 8;
 function visibleTabs(){ return S.mode==="isole" ? [0,1,2,3,4,5,6,7,8] : [0,1,2,5,7,8]; }
 
+// hémisphère Sud : l'optimum est plein nord, les orientations sont en miroir
+const orLabel = o => t("or_" + ((S.lat ?? 45) < 0 ? { S:"N", SE:"NE", SO:"NO", E:"E", O:"O" }[o] : o));
+function setLang(l){ if (!I18N[l]) return; lang = l; try{ localStorage.setItem("solarduo.lang", lang); }catch(_){} applyI18n(); fillInputs(); renderTabs(); render(); if (LENS.on) lensTexts(); }
 function applyI18n(){
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i]").forEach(el => { const k = el.dataset.i; if (k==="sun_hint") el.innerHTML = t(k); else el.textContent = t(k); });
-  $("langs").innerHTML = ["fr","en","es"].map(l => `<button data-l="${l}" class="${l===lang?"on":""}">${l.toUpperCase()}</button>`).join("");
+  $("lang").innerHTML = LANGS.map(([k,n]) => `<option value="${k}"${k===lang?" selected":""}>${n}</option>`).join("");
+  if (window.solarDuoDesktop && window.solarDuoDesktop.lang) window.solarDuoDesktop.lang(lang);
   // villes
-  $("city").innerHTML = CITIES.map(c => `<option value="${c[0]}">${c[0]==="custom"?t("custom"):c[1]}</option>`).join("");
-  $("modPreset").innerHTML = MOD_BRANDS.map(([g,list]) => `<optgroup label="${g}">${list.map(m => `<option value="${m[0]}">${m[1]} — ${m[2]} Wc</option>`).join("")}</optgroup>`).join("")
-    + `<optgroup label="${t("g_generic")}">${MODULES.map(m => `<option value="${m[0]}">${m[0]==="mcustom"?t("custom"):m[1]}</option>`).join("")}</optgroup>`
-    + `<optgroup label="${t("g_td")}">${Object.entries(MOD_TD).map(([k,m]) => `<option value="${k}">${m[0]}</option>`).join("")}</optgroup>`;
+  renderCities();
+  $("modPreset").innerHTML = MOD_BRANDS.map(([g,list]) => `<optgroup label="${esc(brandGroup(g))}">${list.map(m => `<option value="${m[0]}">${m[1]} — ${U(m[2]+" Wc")}</option>`).join("")}</optgroup>`).join("")
+    + `<optgroup label="${t("g_generic")}">${MODULES.map(m => `<option value="${m[0]}">${m[0]==="mcustom"?t("custom"):cellTxt(m[1])}</option>`).join("")}</optgroup>`
+    + `<optgroup label="${t("g_td")}">${Object.entries(MOD_TD).map(([k,m]) => `<option value="${k}">${cellTxt(m[0])}</option>`).join("")}</optgroup>`;
   $("exSel").innerHTML = `<option value="">${t("ex_none")}</option>` + Object.keys(EXAMPLES).map(k => `<option value="${k}">${t("ex_"+k)}</option>`).join("");
   $("batPreset").innerHTML = BATTS.map(b => `<option value="${b[0]}">${b[0]==="bcustom"?t("custom"):b[1]}</option>`).join("");
   $("preset").innerHTML = `<option value="">${t("pick")}</option>` + APPLIANCES.map(a => `<option value="${a[0]}">${t(a[0])} — ${a[1]} W</option>`).join("");
-  $("orient").innerHTML = ORIENTS.map(o => `<option value="${o}">${t("or_"+o)}</option>`).join("");
+  $("orient").innerHTML = ORIENTS.map(o => `<option value="${o}">${orLabel(o)}</option>`).join("");
   $("tilt").innerHTML = TILTS.map(x => `<option value="${x}">${x}°</option>`).join("");
   $("ver").textContent = VERSION;
   renderKuKs();
 }
 
+// tous les onglets sur une seule ligne : on resserre pas à pas selon la largeur de l'écran et la longueur des mots
+function fitTabs(){
+  const bar = $("tabs"); if (!bar) return;
+  for (let f = 0; f <= 5; f++){ bar.dataset.fit = f; if (bar.scrollWidth <= bar.clientWidth + 1) break; }
+}
+addEventListener("resize", fitTabs);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTabs());
 function renderTabs(){
   const vis = visibleTabs();
   if (!vis.includes(tab)) tab = 0;
-  $("tabs").innerHTML = TAB_KEYS.map((k,i) => `<button data-tab="${i}" class="${i===tab?"on":""}" ${vis.includes(i)?"":"hidden"}><span class="n">${vis.indexOf(i)+1}</span>${t(k)}</button>`).join("")
-    + `<button type="button" class="helptab" id="bHelp" title="${esc(t("help_title"))} (F1)"><span class="n">?</span>${esc(t("help_tab"))}</button>`;
-  { // l'onglet actif reste visible dans la barre, sans passer sous « Aide »
-    const bar = $("tabs"), a = bar.querySelector("button.on"), room = bar.clientWidth - $("bHelp").offsetWidth;
-    if (a){ const x = a.offsetLeft - bar.offsetLeft; if (x < bar.scrollLeft) bar.scrollLeft = x - 30; else if (x + a.offsetWidth > bar.scrollLeft + room) bar.scrollLeft = x + a.offsetWidth - room + 16; }
-  }
+  $("tabs").innerHTML = TAB_KEYS.map((k,i) => `<button data-tab="${i}" title="${esc(t(k))}" class="${i===tab?"on":""}" ${vis.includes(i)?"":"hidden"}><span class="n">${vis.indexOf(i)+1}</span><span class="l">${esc(t(k))}</span></button>`).join("")
+    + `<button type="button" class="helptab" id="bHelp" title="${esc(t("help_title"))} (F1)"><span class="n">?</span><span class="l">${esc(t("help_tab"))}</span></button>`;
+  fitTabs();
   TAB_IDS.forEach((id,i) => $(id).classList.toggle("on", i===tab));
   document.querySelectorAll(".iso").forEach(el => el.style.display = S.mode==="isole" ? "" : "none");
   document.querySelectorAll(".grd").forEach(el => el.style.display = S.mode==="reseau" ? "" : "none");
@@ -1118,6 +682,8 @@ function fillInputs(){
   $("pName").value=S.name; $("pAuthor").value=S.author;
   $("modeSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v===S.mode));
   $("modeHint").textContent = t(S.mode==="isole"?"mode_isole":"mode_reseau");
+  if (S.city !== "custom" && !cityOf(S.city)) S.city = "custom"; // ville recherchée sur un autre ordinateur : on garde ses valeurs
+  $("cityQ").placeholder = t("sun_ph"); $("orient").innerHTML = ORIENTS.map(o => `<option value="${o}">${orLabel(o)}</option>`).join("");
   $("city").value=S.city; $("period").value=S.period; $("hDec").value=Math.round(S.hDec*1000); $("hSum").value=Math.round(S.hSum*1000); $("hYear").value=Math.round(S.hYear*1000);
   $("etaOnd").value=S.eta; $("simult").value=S.simult; $("consoYear").value=S.consoYear; $("rate").value=S.rate;
   $("modPreset").value=S.mod; $("mP").value=S.mP; $("mVmp").value=S.mVmp; $("mImp").value=S.mImp; $("mVoc").value=S.mVoc; $("mIsc").value=S.mIsc; $("mArea").value=S.mArea; $("mUnom").value=S.mUnom;
@@ -1128,7 +694,7 @@ function fillInputs(){
   $("regBrand").value = S.regBrand; $("ondBrand").value = S.ondBrand;
   $("protBrand").value = S.protBrand; $("dcbBrand").value = S.dcbBrand; $("mIrm").value = S.mIrm; $("ng").value = S.ng; $("bldg").value = S.bldg; $("lightning").value = String(S.lightning); $("dcEarth").value = S.dcEarth;
   if (S.regBrand !== "generic"){ S.regType = "MPPT"; $("regType").value = "MPPT"; } $("regType").disabled = S.regBrand !== "generic";
-  renderLoads();
+  cityMsg(); renderLoads();
 }
 
 function rowE(L){
@@ -1210,7 +776,7 @@ function render(){
     <td class="num"><input type="number" min="0.5" step="0.5" data-cl="${c.id}" value="${c.L}" style="width:80px"></td>
     <td class="num"><input type="number" min="0.5" max="10" step="0.5" data-cd="${c.id}" value="${c.du}" style="width:70px"></td>
     <td class="num">${num(c.I,1)}</td><td class="num">${num(c.U,1)}</td><td class="num">${num(c.s,2)}</td>
-    <td class="num"><b>${String(c.std).replace(".", lang==="en"?".":",")}</b></td><td class="num">${num(c.real,2)}</td></tr>`).join("");
+    <td class="num"><b>${String(c.std).replace(".", DEC())}</b></td><td class="num">${num(c.real,2)}</td></tr>`).join("");
   $("fCab").innerHTML = R.cables.map(c => c.f).join("");
   renderProt(R);
   renderDoc(R);
@@ -1229,7 +795,7 @@ function renderProt(R){
 function renderSummary(R){
   const title = S.name || t("t_sum");
   $("prTitle").textContent = `${title}${S.author?" — "+S.author:""} — ${new Date().toLocaleDateString(lang)}`;
-  const cityName = S.city==="custom" ? t("custom") : (CITIES.find(c=>c[0]===S.city)||[])[1];
+  const cityName = (c => c ? cityLabel(c) : t("custom"))(S.city==="custom" ? null : cityOf(S.city));
   $("sumLead").textContent = `${S.name?S.name+" — ":""}${t(S.mode==="isole"?"m_isole":"m_reseau")} — ${cityName}`;
   const errs = R.warn.filter(w=>w[0]==="err"), warns = R.warn.filter(w=>w[0]==="warn");
   $("sumMsgs").innerHTML = (errs.length||warns.length) ? R.warn.map(w=>msg(w[0],w[1])).join("") : msg("ok", t("ok_all"));
@@ -1258,7 +824,7 @@ function renderSummary(R){
   }
   if (R.prot) for (const it of R.prot.items) if (it.id !== "PE") bom.push([`${it.id} — ${it.title}`, it.ref.replace(/<[^>]+>/g,""), it.qty]);
   if (R.prot && R.prot.items.length) bom.push([t("p_earth"), t("earth_bom"), "1"]);
-  for (const c of R.cables) bom.push([`${t("f_s")} — ${t(c.key)}`, `${String(c.std).replace(".",lang==="en"?".":",")} mm² — 2 × ${nf(c.L,1)} m`, `${nf(2*c.L,1)} m`]);
+  for (const c of R.cables) bom.push([`${t("f_s")} — ${t(c.key)}`, `${String(c.std).replace(".",DEC())} mm² — 2 × ${nf(c.L,1)} m`, `${nf(2*c.L,1)} m`]);
   $("bom").querySelector("tbody").innerHTML = bom.map(b => `<tr><td>${b[0]}</td><td>${U(b[1])}</td><td class="num">${b[2]}</td></tr>`).join("");
   $("synop").innerHTML = synoptic(R);
 }
@@ -1295,27 +861,28 @@ const regDoc = (b, name) => b==="studer" ? DOC.stuVT : /^(75|100\/1|100\/2)/.tes
 const invDoc = (b, name) => b==="studer" ? DOC.stuXT : /Smart/.test(name) ? DOC.vicInvS : DOC.vicInvD;
 // Protections : [marque, désignation, caractéristiques, référence, lien]
 const PROT_CAT = [
-  ["legrand","Coupe-circuit PV 1P","20 A — 1000 V⎓ — 10×38 — DC-20B","4 146 81","legPV"],
-  ["legrand","Coupe-circuit PV 2P","20 A — 1000 V⎓ — 10×38 — DC-20B","4 146 82","legPV"],
-  ...[[5,"4 146 25"],[8,"4 146 26"],[10,"4 146 27"],[12,"4 146 28"],[15,"4 146 29"],[20,"4 146 30"]].map(([a,r]) => ["legrand",`Cartouche gPV 10×38`,`${a} A — 1000 V⎓`,r,"legPV"]),
-  ["legrand","Parafoudre DC type 2","600 V⎓ — Imax 40 kA — 2 pôles","4 141 55","legPV"],
-  ["legrand","Parafoudre DC type 2","1000 V⎓ — Imax 40 kA — 2 pôles","4 141 56","legPV"],
-  ["legrand","Parafoudre AC type 2 1P+N","In 5 kA — Imax 20 kA — Up 1,2 kV — Uc 320 V","4 122 24","leg412224"],
-  ["legrand","Parafoudre AC type 2 1P+N","Imax 40 kA — protection de court-circuit intégrée","4 122 14","leg412214"],
-  ["legrand","Parafoudre AC type 1+2 1P+N","Iimp 12,5 kA — Up 1,5 kV","4 122 74","leg412274"],
-  ["legrand","Interrupteur-sectionneur DC Vistop","1000 V⎓ — 32 à 125 A","Vistop","legGuide"],
-  ["schneider","Porte-fusible TeSys DF101PV 1P","32 A — 1000 V⎓ — 10×38 — DC-20B","DF101PV","schDF"],
-  ...[[8,"A9N61657"],[10,"A9N61650"],[16,"A9N61651"],[20,"A9N61652"]].map(([a,r]) => ["schneider","Disjoncteur C60PV-DC 2P",`${a} A — 800 V⎓ — courbe B`,r,"schC60"]),
-  ...[[5,"A9N61505"],[32,"A9N61515"],[50,"A9N61518"],[63,"A9N61519"]].map(([a,r]) => ["schneider","Disjoncteur C60H-DC 1P",`${a} A — 250 V⎓ — Icu 10 kA à 220 V⎓ — courbe C`,r,"schC60"]),
-  ["schneider","Parafoudre iPRD-DC 40r 800PV","Type 2 — 800 V⎓ — In 15 kA — Imax 40 kA","A9L40271","schPRD1000"],
-  ["schneider","Parafoudre iPRD-DC 40r 1000PV","Type 2 — 1000 V⎓ — In 15 kA — Imax 40 kA","A9L40281","schPRD1000"],
-  ["schneider","Parafoudre iPRD20r 1P+N","Type 2 — 230 V","A9L20501",""],
-  ["schneider","Parafoudre iPRD40r 1P+N","Type 2 — Up < 1,6 kV L/N","A9L40501","schPRD40"],
-  ["schneider","Interrupteur différentiel Resi9 2P type A","25 A — 30 mA","R9R22225","schID"],
-  ["schneider","Interrupteur différentiel Resi9 2P type A","63 A — 30 mA","R9PRA263",""],
-  ["abb","Disjoncteur S800PV-S 2P","63 A — 800 V⎓ — 5 kA","2CCF019605R0001","abbPV"],
-  ["abb","Disjoncteur S200 M UC 2P C63","63 A — 440 V⎓ — 10 kA","2CDS272061R0634","abbUC"]
+  ["legrand","{ccf} PV 1P","20 A — 1000 V⎓ — 10×38 — DC-20B","4 146 81","legPV"],
+  ["legrand","{ccf} PV 2P","20 A — 1000 V⎓ — 10×38 — DC-20B","4 146 82","legPV"],
+  ...[[5,"4 146 25"],[8,"4 146 26"],[10,"4 146 27"],[12,"4 146 28"],[15,"4 146 29"],[20,"4 146 30"]].map(([a,r]) => ["legrand",`{cart} gPV 10×38`,`${a} A — 1000 V⎓`,r,"legPV"]),
+  ["legrand","{spd} DC type 2","600 V⎓ — Imax 40 kA — 2 {poles}","4 141 55","legPV"],
+  ["legrand","{spd} DC type 2","1000 V⎓ — Imax 40 kA — 2 {poles}","4 141 56","legPV"],
+  ["legrand","{spd} AC type 2 1P+N","In 5 kA — Imax 20 kA — Up 1,2 kV — Uc 320 V","4 122 24","leg412224"],
+  ["legrand","{spd} AC type 2 1P+N","Imax 40 kA — {spd_scp}","4 122 14","leg412214"],
+  ["legrand","{spd} AC type 1+2 1P+N","Iimp 12,5 kA — Up 1,5 kV","4 122 74","leg412274"],
+  ["legrand","{swdc} DC Vistop","1000 V⎓ — 32 – 125 A","Vistop","legGuide"],
+  ["schneider","{fholder} TeSys DF101PV 1P","32 A — 1000 V⎓ — 10×38 — DC-20B","DF101PV","schDF"],
+  ...[[8,"A9N61657"],[10,"A9N61650"],[16,"A9N61651"],[20,"A9N61652"]].map(([a,r]) => ["schneider","{brk} C60PV-DC 2P",`${a} A — 800 V⎓ — {curve} B`,r,"schC60"]),
+  ...[[5,"A9N61505"],[32,"A9N61515"],[50,"A9N61518"],[63,"A9N61519"]].map(([a,r]) => ["schneider","{brk} C60H-DC 1P",`${a} A — 250 V⎓ — Icu 10 kA / 220 V⎓ — {curve} C`,r,"schC60"]),
+  ["schneider","{spd} iPRD-DC 40r 800PV","Type 2 — 800 V⎓ — In 15 kA — Imax 40 kA","A9L40271","schPRD1000"],
+  ["schneider","{spd} iPRD-DC 40r 1000PV","Type 2 — 1000 V⎓ — In 15 kA — Imax 40 kA","A9L40281","schPRD1000"],
+  ["schneider","{spd} iPRD20r 1P+N","Type 2 — 230 V","A9L20501",""],
+  ["schneider","{spd} iPRD40r 1P+N","Type 2 — Up < 1,6 kV L/N","A9L40501","schPRD40"],
+  ["schneider","{rcd} Resi9 2P type A","25 A — 30 mA","R9R22225","schID"],
+  ["schneider","{rcd} Resi9 2P type A","63 A — 30 mA","R9PRA263",""],
+  ["abb","{brk} S800PV-S 2P","63 A — 800 V⎓ — 5 kA","2CCF019605R0001","abbPV"],
+  ["abb","{brk} S200 M UC 2P C63","63 A — 440 V⎓ — 10 kA","2CDS272061R0634","abbUC"]
 ];
+const catTxt = x => locNum(x.replace(/\{(\w+)\}/g, (_, k) => t(k)).replace(/\b[Tt]ype (1\+2|2|A)/g, (_, k) => typ(k)));
 function renderDoc(R){
   const lnk = (u, l) => u ? `<a href="${u}" target="_blank" rel="noopener">${l||t("datasheet")} ↗</a>` : "";
   const tbl = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i>0&&i<head.length-1?' class="num"':""}>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -1324,13 +891,13 @@ function renderDoc(R){
   const modRow = (id, name, P, Vmp, Imp, Voc, Isc, A, doc) => `<tr class="pick${S.mod===id?" sel":""}" data-pick="mod:${id}"><td>${name}</td><td class="num">${P}</td><td class="num">${nf(Vmp,2)}</td><td class="num">${nf(Imp,2)}</td><td class="num">${nf(Voc,2)}</td><td class="num">${nf(Isc,2)}</td><td class="num">${nf(A,2)}</td><td>${lnk(doc)}</td></tr>`;
   let mr = "";
   for (const [g, list] of MOD_BRANDS){
-    mr += `<tr><td colspan="8" style="background:var(--celeste-l);font-weight:700">${g}</td></tr>`;
+    mr += `<tr><td colspan="8" style="background:var(--celeste-l);font-weight:700">${esc(brandGroup(g))}</td></tr>`;
     mr += list.map(m => modRow(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[0]==="ds425"?DOC.ds425 : m[0]==="ds500"?DOC.ds500 : DOC.jinko)).join("");
   }
   mr += `<tr><td colspan="8" style="background:var(--celeste-l);font-weight:700">${t("g_generic")} / ${t("g_td")}</td></tr>`;
-  mr += MODULES.filter(m => m[0]!=="mcustom").map(m => modRow(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], "")).join("");
-  mr += Object.entries(MOD_TD).map(([k,m]) => modRow(k, m[0], m[1], m[2], m[3], m[4], m[5], m[6], "")).join("");
-  h += `<div class="card doc"><h3>${t("doc_pv")}</h3>${tbl([t("model"),"P<sub>c</sub> (Wc)","V<sub>mp</sub> (V)","I<sub>mp</sub> (A)","V<sub>oc</sub> (V)","I<sub>sc</sub> (A)","m²",""], mr)}</div>`;
+  mr += MODULES.filter(m => m[0]!=="mcustom").map(m => modRow(m[0], cellTxt(m[1]), m[2], m[3], m[4], m[5], m[6], m[7], "")).join("");
+  mr += Object.entries(MOD_TD).map(([k,m]) => modRow(k, cellTxt(m[0]), m[1], m[2], m[3], m[4], m[5], m[6], "")).join("");
+  h += `<div class="card doc"><h3>${t("doc_pv")}</h3>${tbl([t("model"),U("P<sub>c</sub> (Wc)"),"V<sub>mp</sub> (V)","I<sub>mp</sub> (A)","V<sub>oc</sub> (V)","I<sub>sc</sub> (A)","m²",""], mr)}</div>`;
   if (S.mode === "isole"){
     // --- Régulateurs ---
     let rr = "";
@@ -1344,7 +911,7 @@ function renderDoc(R){
         return `<tr class="pick${sel?" sel":""}${ok?"":" nok"}" data-pick="reg:${b}:${m[0]}" title="${ok?"":t("doc_nok")}"><td>${B.name.split(" ")[0]} ${m[0]}</td><td class="num">${m[1]}</td><td class="num">${[12,24,48].map(u=>m[2][u]||"—").join(" / ")}</td><td class="num">${[12,24,48].map(u=>m[3][u]||"—").join(" / ")}</td><td class="num">${pn||"—"}</td><td class="num">${n?`${n}`:"✗"}</td><td>${lnk(regDoc(b,m[0]))}</td></tr>`;
       }).join("");
     }
-    h += `<div class="card doc"><h3>${t("doc_reg")} — ${t("doc_for")} ${R.U} V, P<sub>c</sub> = ${num(R.pcInst)} Wc, U<sub>oc max</sub> = ${num(R.vocCold)} V</h3>${tbl([t("model"),"I<sub>max</sub> (A)","U<sub>PV max</sub> 12/24/48 V","P<sub>PV</sub> 12/24/48 V (W)",`P<sub>PV</sub> ${R.U} V`,t("doc_n"),""], rr)}</div>`;
+    h += `<div class="card doc"><h3>${t("doc_reg")} — ${t("doc_for")} ${R.U} V, P<sub>c</sub> = ${num(R.pcInst)} ${t("u_wc")}, U<sub>oc max</sub> = ${num(R.vocCold)} V</h3>${tbl([t("model"),"I<sub>max</sub> (A)","U<sub>PV max</sub> 12/24/48 V","P<sub>PV</sub> 12/24/48 V (W)",`P<sub>PV</sub> ${R.U} V`,t("doc_n"),""], rr)}</div>`;
     // --- Onduleurs ---
     let ir = "";
     for (const b of ["victron","studer"]){
@@ -1365,7 +932,7 @@ function renderDoc(R){
     const pr = ["legrand","schneider","abb"].map(b => `<tr><td colspan="5" style="background:var(--celeste-l);font-weight:700">${b==="legrand"?"Legrand":b==="schneider"?"Schneider Electric":"ABB"}</td></tr>` +
       PROT_CAT.filter(p => p[0]===b).map(p => {
         const sel = p[3] !== "Vistop" && used.includes(p[3]);
-        return `<tr class="pick${sel?" sel":""}" data-pick="${b==="abb"?"dcb:abb":"prot:"+b}"><td>${p[1]}</td><td>${p[2]}</td><td class="num"><span class="ref">${p[3]}</span></td><td></td><td>${lnk(DOC[p[4]])}</td></tr>`;
+        return `<tr class="pick${sel?" sel":""}" data-pick="${b==="abb"?"dcb:abb":"prot:"+b}"><td>${catTxt(p[1])}</td><td>${catTxt(p[2])}</td><td class="num"><span class="ref">${p[3]}</span></td><td></td><td>${lnk(DOC[p[4]])}</td></tr>`;
       }).join("")).join("");
     h += `<div class="card doc"><h3>${t("t_prot")}</h3>${tbl([t("item"),t("spec"),t("doc_ref"),"",""], pr)}<p class="hint">${t("doc_prot_hint")} ${lnk(DOC.legGuide, "Legrand — guide PV")} · ${lnk(DOC.wiring, "Victron — Wiring Unlimited § 7")}</p></div>`;
   }
@@ -1395,6 +962,7 @@ function protections(R){
   // 2. Sectionneur / disjoncteur général DC côté panneaux
   const nGrp = R.regModel ? R.regModel.n : 1, nch = Math.ceil(R.np / nGrp);
   const iSec = 1.25 * Isc * nch, cSec = MCB_STD.find(x => x >= iSec) || null;
+  P.q2 = `${nGrp>1?nGrp+" × ":""}2P ${cSec||">63"} A`;
   let refQ2;
   if (!cSec) refQ2 = t("p_sec_big",{a:Math.ceil(iSec)});
   else if (S.dcbBrand === "abb") refQ2 = `ABB S800PV-S 2P ${cSec||"> 63"} A (800 V⎓)${cSec===63?` <span class="ref">2CCF019605R0001</span>`:""}`;
@@ -1434,7 +1002,7 @@ function protections(R){
     P.rcd = c;
     add({id:"Q6", tag:"ob", title:t("p_rcd"), qty:"1 × 1P+N",
       rule:`I<sub>AC</sub> = P<sub>ond</sub> / 230 = ${nf(iAC,1)} A → <b>${c} A</b> ; I<sub>Δn</sub> = 30 mA ; ${t("rcd_typeA")}`,
-      ref: leg ? `Legrand DX³ ${t("dd_name")} 1P+N ${c} A 30 mA type A` : `Schneider Acti9 iDT40 Vigi ${t("dd_name")} 1P+N ${c} A 30 mA type A — ${t("or_id")} Resi9 type A 30 mA <span class="ref">${c<=25?"R9R22225":"R9PRA263"}</span>`,
+      ref: leg ? `Legrand DX³ ${t("dd_name")} 1P+N ${c} A 30 mA ${typ("A")}` : `Schneider Acti9 iDT40 Vigi ${t("dd_name")} 1P+N ${c} A 30 mA ${typ("A")} — ${t("or_id")} Resi9 ${typ("A")} 30 mA <span class="ref">${c<=25?"R9R22225":"R9PRA263"}</span>`,
       note:t("p_rcd_note")});
     // 6. Parafoudre AC
     add({id:"F7", tag: S.lightning==1 ? "ob" : "rec", title:t("p_spd_ac"), qty:"1 × 1P+N",
@@ -1451,7 +1019,7 @@ function protections(R){
   P.sBatEarth = sBat;
   if (S.dcEarth === "neg"){
     add({id:"PE-", tag:"ob", title:t("p_negearth"), qty:"1",
-      rule:t("negearth_rule",{s:String(sBat).replace(".",",")}), ref:t("negearth_ref"), note:t("negearth_note")});
+      rule:t("negearth_rule",{s:String(sBat).replace(".",DEC())}), ref:t("negearth_ref"), note:t("negearth_note")});
     if (S.regBrand !== "studer") P.warn.push(["warn", t("w_pvneg")]);
   } else {
     add({id:"DC", tag:"ok", title:t("p_float"), qty:"", rule:t("float_rule"), ref:"—", note:t("float_note")});
@@ -1459,35 +1027,36 @@ function protections(R){
   return P;
 }
 
+/* ---------- Textes des schémas : taille réduite si le mot est trop long pour son cadre, sens de lecture de l'arabe ---------- */
+const typ = x => t("spd_t2").replace("2", x); // « type A », « A 型 »…
+const svgStr = x => lang === "ar" && /[\u0600-\u06ff]/.test(x) ? "\u2067" + x.replace(/[\u2066-\u2069]/g, "").replace(/[^\u0600-\u06ff\s()—\/−\u2066-\u2069][^\u0600-\u06ff()—\u2066-\u2069]*[^\u0600-\u06ff\s()—\u2066-\u2069]/g, m => "\u2066" + m + "\u2069") + "\u2069" : x;
+const fitCtx = document.createElement("canvas").getContext("2d");
+function fitFs(x, max, fs, bold){ fitCtx.font = `${bold ? 700 : 400} ${fs}px ${getComputedStyle(document.body).fontFamily}`; const w = fitCtx.measureText(String(x)).width; return w > max ? Math.max(8, Math.floor(fs*max/w*10)/10) : fs; }
+
 /* ---------- Schéma de protection (unifilaire simplifié, avec mise à la terre) ---------- */
 function schemaProt(R, P){
   if (S.mode !== "isole") return "";
   const PLUS="#c62828", MINUS="#1f2933", LN="#8b4513", NN="#1e66d0", G="#2e9e4f", Y="#f2c200";
   const ln = (x1,y1,x2,y2,c,w=2.4) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
-  const pl = (pts,c,w=2.4) => `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const pl = (pts,c,w=2.4,d="") => `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:""} stroke-linejoin="round"/>`;
   const pe = (pts) => `<polyline points="${pts}" fill="none" stroke="${G}" stroke-width="3"/><polyline points="${pts}" fill="none" stroke="${Y}" stroke-width="3" stroke-dasharray="6 6"/>`;
-  const txt = (x,y,s,o={}) => `<text x="${x}" y="${y}" font-size="${o.fs||12}" ${o.a?`text-anchor="${o.a}"`:""} font-weight="${o.b?700:400}" fill="${o.c||"#1f2933"}">${esc(U(s))}</text>`;
+  const txt = (x,y,s,o={}) => `<text x="${x}" y="${y}" font-size="${o.fs||12}" ${o.a?`text-anchor="${o.a}"`:""} font-weight="${o.b?700:400}" fill="${o.c||"#1f2933"}">${svgStr(esc(U(s)))}</text>`;
   const dot = (x,y,c) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
-  // pôle de coupe-circuit : lame inclinée vers la gauche, fusible dessiné sur la lame
-  // pôle de coupe-circuit (de y à y+60) : lame inclinée vers la gauche, fusible dessiné sur la lame (fuse=false : pôle sectionné seul)
-  const ccPole = (x,y,c,fuse=true) => {
-    const bx=x, by=y+46, tx=x-16, ty=y+14;
-    const mx=(bx+tx)/2, my=(by+ty)/2, ang=Math.atan2(ty-by, tx-bx)*180/Math.PI;
-    return ln(x,y,x,y+14,c)+ln(x-5,y+14,x+5,y+14,c,2)+ln(bx,by,tx,ty,c)+ln(x,y+46,x,y+60,c)
-      +(fuse?`<rect x="${mx-12}" y="${my-4.5}" width="24" height="9" fill="#fff" stroke="${c}" stroke-width="2" transform="rotate(${ang} ${mx} ${my})"/>`:"");
+  // Pôles : même tracé que les symboles de PDF DUO (borne fixe, lame vers la gauche, protections sous la lame), à l'échelle 1,25 sur 60 de haut
+  const pole = (x,y,c,mark,fuse,prot) => {
+    const K=1.25, X=u=>+(x+u*K).toFixed(2), Y=v=>+(y+(v-3)*K).toFixed(2), P=(d,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`;
+    let o = P(`M${x} ${y} V${Y(12)} M${x} ${prot ? Y(50) : Y(30)} V${y+60}`, 2.4)+P(`M${X(-3.4)} ${Y(12)} H${X(3.4)}`);
+    if (mark === "cross") o += P(`M${X(-2.7)} ${Y(5)} L${X(2.7)} ${Y(10)} M${X(2.7)} ${Y(5)} L${X(-2.7)} ${Y(10)}`);
+    if (fuse) o += `<rect x="${X(-4.5-2.8)}" y="${Y(20.5-6.5)}" width="${5.6*K}" height="${13*K}" fill="#fff" stroke="${c}" stroke-width="1.8" transform="rotate(-25.35 ${X(-4.5)} ${Y(20.5)})"/>`;
+    o += P(`M${X(-9)} ${Y(11)} L${x} ${Y(30)}` + (prot ? ` V${Y(33)} H${X(5)} V${Y(39)} H${x} V${Y(42)} A${4*K} ${4*K} 0 0 1 ${x} ${Y(50)}` : ""));
+    return o;
   };
-  // pôle de disjoncteur (de y à y+60) : croix sur la borne, lame inclinée ; pôle protégé = déclencheur en double boucle sous la lame
-  const cbPole = (x,y,c,prot=true) => {
-    let s = ln(x,y,x,y+14,c)+ln(x-5,y+9,x+5,y+19,c,2)+ln(x-5,y+19,x+5,y+9,c,2)+ln(x,y+40,x-16,y+12,c);
-    // pôle protégé : thermique = carré non fermé (créneau ⊐), puis magnétique = bosse (demi-cercle ⊃)
-    s += prot ? `<path d="M${x},${y+40} h8 v9 h-8 a4.5,4.5 0 0 1 0,9" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="miter"/>`+ln(x,y+58,x,y+60,c)
-              : ln(x,y+40,x,y+60,c);
-    return s;
-  };
+  const ccPole = (x,y,c,fuse=true) => pole(x,y,c,"bar",fuse,false);      // coupe-circuit : fusible sur la lame, traversé par elle
+  const cbPole = (x,y,c,prot=true) => pole(x,y,c,"cross",false,prot);    // disjoncteur : thermique ⊐ puis magnétique ⊃
   const link = (x1,x2,y) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#555" stroke-width="1.3" stroke-dasharray="4 3"/>`;
   const spd = (x,y) => `<rect x="${x-9}" y="${y}" width="18" height="34" fill="#fff" stroke="#33414e" stroke-width="2"/><polyline points="${x-7},${y+28} ${x+6},${y+8} ${x+9},${y+8}" fill="none" stroke="#33414e" stroke-width="1.6"/>`;
   const earth = (x,y) => ln(x,y,x,y+14,G,3)+ln(x-14,y+14,x+14,y+14,G,3)+ln(x-9,y+20,x+9,y+20,G,3)+ln(x-4,y+26,x+4,y+26,G,3);
-  const boxR = (x,y,w,h,l1,l2,inner="") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#33414e" stroke-width="2"/>${inner}${txt(x+w/2,y+h/2-2,l1,{a:"middle",b:1})}${l2?txt(x+w/2,y+h/2+14,l2,{a:"middle",fs:11,c:"#5f6b76"}):""}`;
+  const boxR = (x,y,w,h,l1,l2,inner="") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#33414e" stroke-width="2"/>${inner}${txt(x+w/2,y+h/2-2,l1,{a:"middle",b:1,fs:fitFs(l1,inner?w-52:w-12,12,true)})}${l2?txt(x+w/2,y+h/2+14,l2,{a:"middle",fs:fitFs(U(l2),inner?w-40:w-12,11),c:"#5f6b76"}):""}`;
   const masse = (x,y) => ln(x,y,x,y+8,G,3)+[0,1,2].map(i=>ln(x-10+i*7,y+8,x-15+i*7,y+15,G,2)).join("")+ln(x-12,y+8,x+8,y+8,G,3);
   const YPE = 625;
   let s = "";
@@ -1498,7 +1067,7 @@ function schemaProt(R, P){
   s += txt(xm-6,112,"−",{a:"end",b:1,c:MINUS})+txt(xp+6,112,"+",{b:1,c:PLUS});
   // Q1 coupe-circuits (2 pôles)
   const negE = S.dcEarth === "neg";
-  s += ccPole(xm,120,MINUS,!negE)+ccPole(xp,120,PLUS)+link(xm-8,xp-8,150);
+  s += ccPole(xm,120,MINUS,!negE)+ccPole(xp,120,PLUS)+link(xm-5.6,xp-5.6,142);
   s += txt(xp+26,146,"Q1",{b:1})+txt(xp+26,161,`${R.np} × 2P gPV ${P.fuse||"?"} A`,{fs:11});
   // dérivation parafoudre DC F5
   s += ln(xm,180,xm,250,MINUS)+ln(xp,180,xp,250,PLUS);
@@ -1506,8 +1075,8 @@ function schemaProt(R, P){
   s += spd(340,226)+spd(370,226)+txt(392,240,"F5",{b:1})+txt(392,255,t("sy_spd_dc"),{fs:11});
   s += pe(`340,260 340,276 370,276 370,260`)+pe(`355,276 355,${YPE}`);
   // Q2 disjoncteur / sectionneur général DC
-  s += cbPole(xm,250,MINUS,!negE)+cbPole(xp,250,PLUS)+link(xm-8,xp-8,276);
-  s += txt(xp+44,276,"Q2",{b:1})+txt(xp+44,291,`2P ${MCB_STD.find(x=>x>=1.25*S.mIsc*R.np)||">63"} A`,{fs:11});
+  s += cbPole(xm,250,MINUS,!negE)+cbPole(xp,250,PLUS)+link(xm-5.6,xp-5.6,272);
+  s += txt(xp+44,276,"Q2",{b:1})+txt(xp+44,291,P.q2,{fs:11});
   // Régulateur
   s += ln(xm,310,xm,340,MINUS)+ln(xp,310,xp,340,PLUS);
   s += boxR(80,340,160,60, t("sy_reg"), R.regModel ? `${R.regModel.n} × ${R.regModel.name.replace("SmartSolar ","")}` : `${S.regType} ${R.regStd||""} A`,
@@ -1516,7 +1085,7 @@ function schemaProt(R, P){
   const xbm = 150, xbp = 175, yBus = 490;
   s += ln(xbm,400,xbm,404,MINUS)+ln(xbm,464,xbm,yBus,MINUS)+ln(xbp,400,xbp,404,PLUS);
   // F3 protection régulateur → batterie (sur le +)
-  s += cbPole(xbm,404,MINUS,false)+cbPole(xbp,404,PLUS)+link(xbm-8,xbp-8,430); s += txt(xbp+44,424,"F3",{b:1})+txt(xbp+44,439,`${MCB_STD.find(x=>x>=1.25*R.iReg)||">63"} A ⎓`,{fs:11});
+  s += cbPole(xbm,404,MINUS,false)+cbPole(xbp,404,PLUS)+link(xbm-5.6,xbp-5.6,426); s += txt(xbp+44,424,"F3",{b:1})+txt(xbp+44,439,`${MCB_STD.find(x=>x>=1.25*R.iReg)||">63"} A ⎓`,{fs:11});
   s += pl(`${xbm},${yBus} 640,${yBus}`,MINUS)+pl(`${xbp},${yBus-18} ${R.ondStd?665:455},${yBus-18}`,PLUS);
   s += ln(xbp,464,xbp,yBus-18,PLUS);
   // Batteries
@@ -1527,7 +1096,7 @@ function schemaProt(R, P){
   if (R.ondStd){
     const xom = 640, xop = 665;
     s += ln(xom,yBus,xom,420,MINUS)+ln(xom,360,xom,330,MINUS)+ln(xop,yBus-18,xop,420,PLUS)+ln(xop,360,xop,330,PLUS);
-    s += cbPole(xom,360,MINUS,false)+cbPole(xop,360,PLUS)+link(xom-8,xop-8,386); s += txt(xop+44,384,"Q4",{b:1})+txt(xop+44,399,`${MCB_STD.find(x=>x>=1.25*R.iDC)||">63"} A ⎓`,{fs:11});
+    s += cbPole(xom,360,MINUS,false)+cbPole(xop,360,PLUS)+link(xom-5.6,xop-5.6,382); s += txt(xop+44,384,"Q4",{b:1})+txt(xop+44,399,`${MCB_STD.find(x=>x>=1.25*R.iDC)||">63"} A ⎓`,{fs:11});
     s += boxR(600,270,110,60, t("sy_ond"), R.ondModel ? R.ondModel.name.replace("Xtender ","").replace("Phoenix ","") : `${R.ondStd} VA`,
       ln(604,326,706,274,"#33414e",1.2)+txt(612,290,"=",{b:1,fs:16})+txt(700,322,"~",{a:"end",b:1,fs:16}));
     // Sortie AC : neutre à gauche, phase à droite
@@ -1540,10 +1109,10 @@ function schemaProt(R, P){
     s += pe(`960,404 960,420 990,420 990,404`)+pe(`975,420 975,${YPE}`);
     // Q6 disjoncteur différentiel 30 mA type A
     s += ln(xn,320,xn,410,NN)+ln(xl,320,xl,410,LN);
-    s += cbPole(xn,410,NN,false) + cbPole(xl,410,LN) + link(xn-8,xl-8,436);
-    s += `<ellipse cx="${(xn+xl)/2-4}" cy="488" rx="36" ry="9" fill="none" stroke="#33414e" stroke-width="1.8"/>`+link(xl-8,xl-8,476);
+    s += cbPole(xn,410,NN,false) + cbPole(xl,410,LN) + link(xn-5.6,xl-5.6,432);
+    s += `<ellipse cx="${(xn+xl)/2-4}" cy="488" rx="36" ry="9" fill="none" stroke="#33414e" stroke-width="1.8"/>`+pl(`${xn-20},488 ${xn-24},488 ${xn-24},432 ${xn-5.6},432`,"#555",1.3,"4 3");
     s += ln(xn,470,xn,540,NN)+ln(xl,470,xl,540,LN);
-    s += txt(xn-26,436,"Q6",{a:"end",b:1})+txt(xn-26,451,`1P+N ${P.rcd||""} A`,{a:"end",fs:11})+txt(xn-26,466,"30 mA type A",{a:"end",fs:11});
+    s += txt(xn-32,436,"Q6",{a:"end",b:1})+txt(xn-32,451,`1P+N ${P.rcd||""} A`,{a:"end",fs:11})+txt(xn-32,466,"30 mA "+typ("A"),{a:"end",fs:11});
     s += boxR(830,540,110,42, t("sy_ac"), "");
     xAC = 885;
     // masses onduleur et tableau
@@ -1612,7 +1181,7 @@ function coupling(R, kind){
   g += `<text x="${xo+8}" y="${ym0+5}" font-size="16" font-weight="700" fill="${RED}">+</text><text x="${xo+8}" y="${yb+5}" font-size="16" font-weight="700" fill="${BLK}">−</text>`;
   const uOut = pv ? ns*S.mVmp : ns*S.bU;
   g += `<text x="${xo+26}" y="${(ym0+yb)/2-4}" font-size="15" font-weight="700" fill="#1f2933">${nf(uOut,1)} V ⎓</text>`;
-  g += `<text x="${xo+26}" y="${(ym0+yb)/2+15}" font-size="13" fill="#5f6b76">${t(pv ? "to_reg" : "to_reg")} →</text>`;
+  g += `<text x="${xo+26}" y="${(ym0+yb)/2+15}" font-size="13" fill="#5f6b76">${svgStr(t("to_reg"))} →</text>`;
   const Wt = xo + 170, Ht = yb + 14;
   const cap = pv
     ? `${t("cpl_pv")} : ${ns} ${t("series")} × ${np} ${t("parallel")} — U = ${ns} × ${nf(S.mVmp,1)} = ${nf(ns*S.mVmp,1)} V ; I = ${np} × ${nf(S.mImp,2)} = ${nf(np*S.mImp,1)} A ; P = ${U(nf(R.pcInst,0)+" Wc")}`
@@ -1624,8 +1193,8 @@ function coupling(R, kind){
 function synoptic(R){
   const DC="#85340A", AC="#3f7fb8";
   const box = (x,y,w,h,lbl,sub,inner,top) => { const y1 = top ? y-26 : y+h+20, y2 = top ? y-9 : y+h+38; return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#33414e" stroke-width="2"/>${inner||""}
-    <text x="${x+w/2}" y="${y1}" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2933">${esc(lbl)}</text>
-    <text x="${x+w/2}" y="${y2}" text-anchor="middle" font-size="13" fill="#5f6b76">${esc(U(sub))}</text></g>`; };
+    <text x="${x+w/2}" y="${y1}" text-anchor="middle" font-size="${fitFs(lbl,176,15,true)}" font-weight="700" fill="#1f2933">${svgStr(esc(lbl))}</text>
+    <text x="${x+w/2}" y="${y2}" text-anchor="middle" font-size="13" fill="#5f6b76">${svgStr(esc(U(sub)))}</text></g>`; };
   const conv = (x,y,w,h,top,bot) => `<line x1="${x+6}" y1="${y+h-6}" x2="${x+w-6}" y2="${y+6}" stroke="#33414e" stroke-width="1.5"/>
     <text x="${x+16}" y="${y+28}" font-size="20" font-weight="700" fill="#33414e">${top}</text><text x="${x+w-16}" y="${y+h-12}" text-anchor="end" font-size="20" font-weight="700" fill="#33414e">${bot}</text>`;
   const wire = (pts, col) => `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ar${col===DC?"d":"a"})"/>`;
@@ -1697,11 +1266,17 @@ function bind(){
   const map = {pName:"name",pAuthor:"author"};
   for (const id in map) $(id).addEventListener("input", e => { S[map[id]] = e.target.value; render(); });
   $("modeSeg").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; S.mode=b.dataset.v; fillInputs(); renderTabs(); render(); });
-  $("city").addEventListener("change", e => { S.city=e.target.value; const c=CITIES.find(c=>c[0]===S.city); if (c && S.city!=="custom"){ S.hDec=c[2]; S.hSum=c[3]; S.hYear=c[4]; } fillInputs(); render(); });
-  $("period").addEventListener("change", e => { S.period=e.target.value; render(); });
-  [["hDec","hDec"],["hSum","hSum"],["hYear","hYear"]].forEach(([id,k]) => $(id).addEventListener("input", e => { const x=parseFloat(e.target.value.replace(",",".")); if (isFinite(x) && x>0) S[k]=x/1000; S.city="custom"; $("city").value="custom"; render(); }));
+  $("city").addEventListener("change", e => { const c = cityOf(e.target.value); cityJob++;
+    if (c) setCity(c); else { S.city = "custom"; S.src = ""; }
+    fillInputs(); render(); cityMsg();
+    if (c && c.cap && !NETCACHE[c.id] && navigator.onLine) updateCity(c.id); }); // capitales : données satellite si Internet est là
+  $("bCityNet").addEventListener("click", () => updateCity(S.city));
+  $("cityForm").addEventListener("submit", e => { e.preventDefault(); searchCity(); });
+  $("lang").addEventListener("change", e => setLang(e.target.value));
+  $("period").addEventListener("change", e => { S.period=e.target.value; cityMsg(); render(); });
+  [["hDec","hDec"],["hSum","hSum"],["hYear","hYear"]].forEach(([id,k]) => $(id).addEventListener("input", e => { const x=parseFloat(e.target.value.replace(",",".")); if (isFinite(x) && x>0) S[k]=x/1000; S.city="custom"; S.src=""; $("city").value="custom"; cityMsg(); render(); }));
   $("batRate").addEventListener("change", e => { S.rate20=e.target.value; render(); });
-  $("exSel").addEventListener("change", e => { const ex=EXAMPLES[e.target.value]; if(!ex) return; S=Object.assign(defaults(), JSON.parse(JSON.stringify(ex))); applyModule(); fillInputs(); renderTabs(); render(); $("exMsg").innerHTML = msg("ok", t("ex_loaded")); e.target.value=""; });
+  $("exSel").addEventListener("change", e => { const ex=EXAMPLES[e.target.value]; if(!ex) return; S=Object.assign(defaults(), JSON.parse(JSON.stringify(ex))); if (lang !== "fr") S.name = t("ex_"+e.target.value); applyModule(); fillInputs(); renderTabs(); render(); $("exMsg").innerHTML = msg("ok", t("ex_loaded")); e.target.value=""; });
   [["etaOnd","eta"],["simult","simult"],["consoYear","consoYear"],["rate","rate"],["kLoss","k"],["regVmax","regVmax"],["nsForce","nsForce"],["pr","pr"],["batD","bD"],["batDays","days"]]
     .forEach(([id,k]) => $(id).addEventListener("input", e => { setNum(k, e.target.value); render(); }));
   [["mP","mP"],["mVmp","mVmp"],["mImp","mImp"],["mVoc","mVoc"],["mIsc","mIsc"],["mArea","mArea"]].forEach(([id,k]) => $(id).addEventListener("input", e => { setNum(k, e.target.value); S.mod="mcustom"; $("modPreset").value="mcustom"; render(); }));
@@ -1750,7 +1325,6 @@ function bind(){
   document.addEventListener("click", e => {
     const tb=e.target.closest("[data-tab]"); if (tb){ tab=+tb.dataset.tab; renderTabs(); window.scrollTo(0,0); return; }
     const g=e.target.closest("[data-go]"); if (g){ tab=+g.dataset.go; renderTabs(); window.scrollTo(0,0); return; }
-    const l=e.target.closest("[data-l]"); if (l){ lang=l.dataset.l; try{localStorage.setItem("solarduo.lang",lang);}catch(_){} applyI18n(); fillInputs(); renderTabs(); render(); }
   });
   // fichiers
   $("bNew").addEventListener("click", () => { S=defaults(); tab=0; fillInputs(); renderTabs(); render(); });
@@ -1767,7 +1341,7 @@ function bind(){
   if (window.solarDuoDesktop) {
     const d = window.solarDuoDesktop;
     d.onOpen(loadProject);
-    if (d.onMenu) d.onMenu(m => { if (m === "check") checkUpdate(true); else if (m === "settings") settingsDialog(); else if (m === "help") helpDialog(); });
+    if (d.onMenu) d.onMenu(m => { if (m === "check") checkUpdate(true); else if (m === "settings") settingsDialog(); else if (m === "help") helpDialog(); else if (m === "lens") lensToggle(); });
     else if (d.onUpdate) d.onUpdate(showUpdate); // ancienne passerelle
   }
   // réglages et fenêtres
@@ -1839,7 +1413,7 @@ function settingsDialog(){
     + `<input type="color" data-swc="${key}" value="${UI[key]}" aria-label="${esc(t("set_custom"))}" title="${esc(t("set_custom"))}">`;
   const o = (v, label, cur) => `<option value="${v}"${String(v)===String(cur)?" selected":""}>${esc(label)}</option>`;
   openModal(t("set_title"), `
-    <div class="sgrid"><label><span>${esc(t("set_lang"))}</span><select id="sLang">${[["fr","Français"],["en","English"],["es","Español"]].map(([k,n])=>o(k,n,lang)).join("")}</select></label>
+    <div class="sgrid"><label><span>${esc(t("set_lang"))}</span><select id="sLang">${LANGS.map(([k,n])=>o(k,n,lang)).join("")}</select></label>
       <label><span>${esc(t("set_text"))}</span><select id="sTs">${o(14,t("o_ts_s"),UI.ts)}${o(15,t("o_ts_m"),UI.ts)}${o(17,t("o_ts_l"),UI.ts)}</select></label></div>
     <div class="slab"><span>${esc(t("set_preset"))}</span></div>
     <div class="themes">${[""].concat(Object.keys(THEMES)).map(k => `<button type="button" data-th="${k}" class="${UI.theme===k?"on":""}">${themePreview(k)}${esc(t(k?"th_"+k:"th_auto"))}</button>`).join("")}</div>
@@ -1859,7 +1433,7 @@ function settingsDialog(){
     <div class="row2"><button class="btn" type="button" id="sCheck">↻ ${esc(t("upd_check"))}</button><button class="btn" type="button" id="sReset">${esc(t("set_reset"))}</button><button class="btn gold" type="button" data-close>${esc(t("set_close"))}</button></div>`);
   const B = $("modalBody");
   const re = full => { applyUI(); saveUI(); if (full) settingsDialog(); };
-  $("sLang").onchange = e => { lang = e.target.value; try{localStorage.setItem("solarduo.lang",lang);}catch(_){} applyI18n(); fillInputs(); renderTabs(); render(); settingsDialog(); };
+  $("sLang").onchange = e => { setLang(e.target.value); settingsDialog(); };
   $("sTs").onchange = e => { UI.ts = +e.target.value; re(); };
   $("sR").onchange = e => { UI.r = +e.target.value; re(); };
   $("sPaper").onchange = e => { UI.paper = e.target.value; re(); };
@@ -1945,7 +1519,7 @@ function showUpdate(info){
 }
 /* ---------- Démarrage ---------- */
 try { const q = new URLSearchParams(location.search).get("lang"); if (q && I18N[q]) { lang = q; } else { const l = localStorage.getItem("solarduo.lang"); if (l && I18N[l]) lang = l; else { const n=(navigator.language||"fr").slice(0,2); lang = I18N[n] ? n : "en"; } } } catch(_){}
-applyUI(); applyI18n(); fillInputs(); bind(); renderTabs(); render();
+applyUI(); applyI18n(); fillInputs(); bind(); lensBind(); renderTabs(); render();
 if (UI.autoUpd) setTimeout(() => checkUpdate(false), 2500);
 </script>
 </body>
