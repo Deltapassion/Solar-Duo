@@ -1,25 +1,79 @@
-# Fabrique toutes les versions installables à chaque nouvelle étiquette « v… » (ex. v1.0.0)
+# Fabrique et publie toutes les versions installables, automatiquement (comme CÂBLE DUO) :
+#  - à chaque envoi sur main qui touche le logiciel, le numéro de version est lu dans package.json ;
+#  - si la version vX.Y.Z n'est pas encore publiée, tout est compilé puis publié avec le texte de NOUVEAUTES.md ;
+#  - si elle existe déjà, rien n'est recompilé : changez le numéro dans package.json pour sortir une nouvelle version.
+# Une étiquette « v… » ou le lancement manuel (Actions › Run workflow) restent possibles.
 # Windows (installeur .exe + zip portable), macOS Apple Silicon et Intel, Linux (AppImage, .deb, .tar.gz)
 name: Versions installables
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths:
+      - "src/**"
+      - "tools/**"
+      - "build/**"
+      - "main.js"
+      - "preload.js"
+      - "package.json"
+      - "NOUVEAUTES.md"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: solar-duo-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  check:
+    name: Faut-il publier une nouvelle version ?
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.v.outputs.build }}
+      publish: ${{ steps.v.outputs.publish }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Lire le numéro de version et chercher la version publiée
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"; BUILD=true; PUBLISH=true
+          else
+            VERSION="$(node -p "require('./package.json').version")"
+            TAGS="$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name')"
+            if grep -qxF "v$VERSION" <<< "$TAGS"; then
+              PUBLISH=false; BUILD=false
+              if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then BUILD=true; fi
+              echo "La version v$VERSION est déjà publiée." >> "$GITHUB_STEP_SUMMARY"
+            else
+              BUILD=true; PUBLISH=true
+              echo "Nouvelle version à publier : v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          { echo "version=$VERSION"; echo "build=$BUILD"; echo "publish=$PUBLISH"; } >> "$GITHUB_OUTPUT"
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             kind: windows
+            arch: x64
           - os: ubuntu-22.04
             kind: linux
+            arch: x64
           - os: macos-15            # Apple Silicon (M1, M2…)
             kind: mac
             arch: arm64
@@ -38,13 +92,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Version (tirée de l'étiquette)
+      - name: Version
         shell: bash
-        run: |
-          V="${GITHUB_REF_NAME#v}"
-          case "$V" in [0-9]*) ;; *) V="$(node -p "require('./package.json').version")";; esac
-          echo "VERSION=$V" >> "$GITHUB_ENV"
-          npm pkg set version="$V"
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: npm pkg set version="$VERSION"
 
       - name: Assemblage de l'application HTML
         run: python tools/build.py
@@ -81,29 +133,41 @@ jobs:
         shell: bash
         run: ls -la dist
 
-      - name: Publication dans la version GitHub
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+      - name: Conservation des fichiers
+        uses: actions/upload-artifact@v4
         with:
-          name: Solar Duo ${{ env.VERSION }}
-          body_path: NOUVEAUTES.md
-          files: |
+          name: solar-duo-${{ matrix.kind }}-${{ matrix.arch }}
+          path: |
             dist/Solar-Duo-Windows-Setup.exe
             dist/Solar-Duo-Windows.zip
             dist/Solar-Duo-macOS-*.zip
             dist/Solar-Duo-x86_64.AppImage
             dist/solar-duo_amd64.deb
             dist/Solar-Duo-Linux-x86_64.tar.gz
+          if-no-files-found: error
 
-      - name: Conservation des fichiers (lancement manuel)
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v4
+  # publication en une seule fois, quand toutes les compilations ont réussi
+  publish:
+    needs: [check, build]
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: solar-duo-${{ matrix.kind }}-${{ matrix.arch || 'x64' }}
-          path: |
-            dist/*.exe
-            dist/*.zip
-            dist/*.AppImage
-            dist/*.deb
-            dist/*.tar.gz
-          if-no-files-found: warn
+          path: dist
+          merge-multiple: true
+      - name: Les 7 fichiers sont-ils là ?
+        run: |
+          ls -la dist
+          test "$(find dist -type f | wc -l)" -eq 7
+      - name: Publication
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.check.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Solar Duo ${{ needs.check.outputs.version }}
+          body_path: NOUVEAUTES.md
+          files: dist/*
