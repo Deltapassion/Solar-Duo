@@ -1,5 +1,5 @@
 /* Solar Duo — page d'accueil animée : diaporama, particules de lumière, titre lettre par lettre,
-   texte tournant, apparitions au défilement, compteurs et carrousel des logiciels DUO (comme le portail).
+   texte tournant, apparitions au défilement, compteurs, carrousel des captures de l'application et carrousel des logiciels DUO (comme le portail).
    © Jacques Branas — GNU GPL v3 */
 (function () {
   "use strict";
@@ -85,7 +85,7 @@
   });
 
   /* ---------- apparitions au défilement et compteurs */
-  var RV = ".wrap > h2, .wrap > .sub, #fonctions .card, .step, .use, .shots figure, .vid, .dlhead, .dlc, .support, .st, .c3-under, .apanel";
+  var RV = ".wrap > h2, .wrap > .sub, #fonctions .card, .step, .use, .vid, .dlhead, .dlc, .support, .st, .c3-under, .apanel";
   document.querySelectorAll(RV).forEach(function (e) { e.classList.add("rv"); });
   function fmt(n) { try { return n.toLocaleString(lang); } catch (e) { return String(n); } }
   function anim(el, to, ms) {
@@ -102,73 +102,124 @@
   }, { threshold: .12 }) : null;
   document.querySelectorAll(".rv").forEach(function (e) { if (io) io.observe(e); else e.classList.add("in"); });
 
-  /* ---------- carrousel façon Compiz (Cover Switch), comme le portail DUO */
-  var c3 = $("c3"), ring = $("c3ring"), dotsC = $("c3dots"), cards = [], pos = 0, tgt = 0, CW = 500, drag = null, hover = false, inView = false, front = -1, aTimer = null, raf = 0;
-  var G = { gap: 0, step: 0, depth: 0, ang: 62 };
-  var start = Math.max(0, APPS.map(function (a) { return a.id; }).indexOf(SELF)); pos = tgt = start;
-  APPS.forEach(function (a, i) {
-    var f = document.createElement("figure"); f.className = "c3-card" + (a.photo ? " photo" : ""); f.dataset.i = i;
-    var face = '<div class="c3-bar"><i></i><i></i><i></i><img src="' + IMG + a.id + '-icon.png" alt=""><span>' + esc(a.name) + '</span></div>'
-      + '<div class="c3-shot"><img class="shot" src="' + IMG + a.id + '-1.jpg" alt="" draggable="false" loading="lazy"><span class="c3-badge"><img src="' + IMG + a.id + '-icon.png" alt="">' + esc(a.name) + '</span>'
-      + (a.credit ? '<span class="c3-credit">📷 ' + esc(a.credit) + '</span>' : '') + '</div><div class="c3-dim"></div>';
-    f.innerHTML = '<div class="c3-face">' + face + '</div><div class="c3-refl" aria-hidden="true">' + face + '</div>';
-    ring.appendChild(f); cards.push(f);
-    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", a.name); b.onclick = function () { go(i); }; dotsC.appendChild(b);
-  });
-  function layout() {
-    var w = c3.clientWidth, small = w < 700; CW = Math.round(Math.max(220, Math.min(560, w * (small ? .6 : .4)))); var CH = Math.round(CW * .62);
-    c3.style.setProperty("--cw", CW + "px"); c3.style.setProperty("--ch", CH + "px");
-    G.gap = CW * (small ? .62 : .72); G.step = CW * (small ? .16 : .2); G.depth = CW * .55; G.ang = small ? 58 : 62;
-    c3.style.perspective = Math.round(CW * (small ? 2.6 : 2.4)) + "px"; paint();
-  }
-  function rel(i) { var o = i - pos; o = ((o % N) + N) % N; if (o > N / 2) o -= N; return o; }
-  function paint() {
-    cards.forEach(function (f, i) {
-      var o = rel(i), ao = Math.abs(o), s = Math.max(-1, Math.min(1, o)), as = Math.abs(s);
-      var x = s * G.gap + (o - s) * G.step, z = -as * G.depth - (ao - as) * CW * .06, r = -s * G.ang;
-      f.style.transform = "translateX(" + x.toFixed(1) + "px) translateZ(" + z.toFixed(1) + "px) rotateY(" + r.toFixed(2) + "deg)";
-      f.style.zIndex = String(100 - Math.round(ao * 10));
-      f.style.opacity = ao > 3.4 ? "0" : ao > 2.6 ? String(((3.4 - ao) / 0.8).toFixed(2)) : "1";
-      f.style.pointerEvents = ao > 3 ? "none" : "";
-      var dim = Math.min(.55, as * .3 + (ao - as) * .08); f.querySelectorAll(".c3-dim").forEach(function (e) { e.style.opacity = dim.toFixed(3); });
+  /* ---------- carrousel façon Compiz (Cover Switch), comme le portail DUO
+     o : root (zone 3D), dots, n (nombre d'images), start, face(i) → HTML, label(i), ratio et max (taille des cartes), onFront(i), onZoom(i) */
+  function coverSwitch(o) {
+    var c3 = o.root, ring = c3.querySelector(".c3-ring"), N = o.n, cards = [], pos = o.start || 0, tgt = pos, CW = 500, drag = null, hover = false, inView = false, front = -1, aTimer = null, raf = 0, last = 0;
+    var G = { gap: 0, step: 0, depth: 0, ang: 62 };
+    for (var i = 0; i < N; i++) (function (i) {
+      var f = document.createElement("figure"), face = o.face(i); f.className = "c3-card" + (o.cls ? o.cls(i) : ""); f.dataset.i = i;
+      f.innerHTML = '<div class="c3-face">' + face + '</div><div class="c3-refl" aria-hidden="true">' + face + '</div>';
+      ring.appendChild(f); cards.push(f);
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", o.label(i)); b.onclick = function () { go(i); }; o.dots.appendChild(b);
+    })(i);
+    function layout() {
+      var w = c3.clientWidth, small = w < 700;
+      CW = Math.round(Math.max(220, Math.min(o.max, w * (small ? .72 : o.part), innerHeight * .54 / o.ratio))); var CH = Math.round(CW * o.ratio + (o.bar || 0));
+      c3.style.setProperty("--cw", CW + "px"); c3.style.setProperty("--ch", CH + "px");
+      G.gap = CW * (small ? .62 : .72); G.step = CW * (small ? .16 : .2); G.depth = CW * .55; G.ang = small ? 58 : 62;
+      c3.style.perspective = Math.round(CW * (small ? 2.6 : 2.4)) + "px"; paint();
+    }
+    function rel(i) { var d = i - pos; d = ((d % N) + N) % N; if (d > N / 2) d -= N; return d; }
+    function paint() {
+      cards.forEach(function (f, i) {
+        var d = rel(i), ad = Math.abs(d), s = Math.max(-1, Math.min(1, d)), as = Math.abs(s);
+        var x = s * G.gap + (d - s) * G.step, z = -as * G.depth - (ad - as) * CW * .06, r = -s * G.ang;
+        f.style.transform = "translateX(" + x.toFixed(1) + "px) translateZ(" + z.toFixed(1) + "px) rotateY(" + r.toFixed(2) + "deg)";
+        f.style.zIndex = String(100 - Math.round(ad * 10));
+        f.style.opacity = ad > 3.4 ? "0" : ad > 2.6 ? String(((3.4 - ad) / 0.8).toFixed(2)) : "1";
+        f.style.visibility = ad > 3.4 ? "hidden" : "";
+        f.style.pointerEvents = ad > 3 ? "none" : "";
+        var dim = Math.min(.55, as * .3 + (ad - as) * .08); f.querySelectorAll(".c3-dim").forEach(function (e) { e.style.opacity = dim.toFixed(3); });
+      });
+      var fi = ((Math.round(pos) % N) + N) % N; if (fi !== front) { front = fi; show(); }
+    }
+    function show() {
+      [].forEach.call(o.dots.children, function (b, k) { b.classList.toggle("on", k === front); });
+      cards.forEach(function (f, k) { f.classList.toggle("front", k === front); });
+      o.onFront(front);
+    }
+    // avance selon le temps écoulé : même durée sur un PC lent ou rapide
+    function loop(ts) {
+      raf = 0; var dt = last ? Math.min(250, ts - last) : 16; last = ts;
+      if (!drag) { var d = tgt - pos; pos += d * (REDUCE ? 1 : 1 - Math.exp(-dt / 130)); if (Math.abs(tgt - pos) < .002) pos = tgt; }
+      paint(); if (drag || pos !== tgt) raf = requestAnimationFrame(loop); else last = 0;
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+    function go(i) { var cur = Math.round(tgt), d = ((i - cur) % N + N) % N; if (d > N / 2) d -= N; tgt = cur + d; kick(); auto(); }
+    function step(n) { tgt = Math.round(tgt) + n; kick(); auto(); }
+    function auto() { clearTimeout(aTimer); if (REDUCE || hover || drag || !inView || document.hidden || $("lb").classList.contains("on")) return; aTimer = setTimeout(function () { step(1); }, 5200); }
+    c3.querySelector(".prev").onclick = function (e) { e.stopPropagation(); step(-1); }; c3.querySelector(".next").onclick = function (e) { e.stopPropagation(); step(1); };
+    c3.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { step(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); } else if (e.key === "Enter" && e.target === c3) { o.onZoom(front); } });
+    c3.addEventListener("pointerdown", function (e) { if (e.button !== 0 || e.target.closest("button")) return; drag = { x: e.clientX, p: pos, v: 0, lx: e.clientX, lt: performance.now(), moved: false, id: e.pointerId }; clearTimeout(aTimer); });
+    c3.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; c3.classList.add("drag"); try { c3.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (!drag.moved) return; var now = performance.now(), k = 1 / (G.gap * .9); pos = drag.p - dx * k; var dt = Math.max(1, now - drag.lt); drag.v = -(e.clientX - drag.lx) * k / dt; drag.lx = e.clientX; drag.lt = now; kick();
     });
-    var fi = ((Math.round(pos) % N) + N) % N; if (fi !== front) { front = fi; panel(); }
+    function end(e) {
+      if (!drag) return; var d = drag; drag = null; c3.classList.remove("drag");
+      if (!d.moved) { var f = e.type === "pointerup" && e.target.closest && e.target.closest(".c3-card"); if (f) { var i = +f.dataset.i; if (i === front) o.onZoom(i); else go(i); } auto(); return; }
+      tgt = Math.round(pos + Math.max(-2, Math.min(2, d.v * 260))); kick(); auto();
+    }
+    c3.addEventListener("pointerup", end); c3.addEventListener("pointercancel", end);
+    c3.addEventListener("mouseenter", function () { hover = true; clearTimeout(aTimer); }); c3.addEventListener("mouseleave", function () { hover = false; auto(); });
+    document.addEventListener("visibilitychange", auto);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; auto(); }, { threshold: .35 }).observe(c3);
+    addEventListener("resize", layout);
+    layout();
+    return { cards: cards, refresh: function () { o.onFront(front); } };
   }
-  function loop() { raf = 0; if (!drag) { var d = tgt - pos; pos += d * (REDUCE ? 1 : .12); if (Math.abs(d) < .001) pos = tgt; } paint(); if (drag || pos !== tgt) raf = requestAnimationFrame(loop); }
-  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
-  function go(i) { var cur = Math.round(tgt), d = ((i - cur) % N + N) % N; if (d > N / 2) d -= N; tgt = cur + d; kick(); auto(); }
-  function step(n) { tgt = Math.round(tgt) + n; kick(); auto(); }
-  function auto() { clearTimeout(aTimer); if (REDUCE || hover || drag || !inView || document.hidden) return; aTimer = setTimeout(function () { step(1); }, 5200); }
-  $("c3prev").onclick = function (e) { e.stopPropagation(); step(-1); }; $("c3next").onclick = function (e) { e.stopPropagation(); step(1); };
-  c3.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { step(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); } else if (e.key === "Enter") { zoom(front); } });
-  c3.addEventListener("pointerdown", function (e) { if (e.button !== 0 || e.target.closest("button")) return; drag = { x: e.clientX, p: pos, v: 0, lx: e.clientX, lt: performance.now(), moved: false, id: e.pointerId }; clearTimeout(aTimer); });
-  c3.addEventListener("pointermove", function (e) {
-    if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x;
-    if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; c3.classList.add("drag"); try { c3.setPointerCapture(e.pointerId); } catch (_) {} }
-    if (!drag.moved) return; var now = performance.now(), k = 1 / (G.gap * .9); pos = drag.p - dx * k; var dt = Math.max(1, now - drag.lt); drag.v = -(e.clientX - drag.lx) * k / dt; drag.lx = e.clientX; drag.lt = now; kick();
-  });
-  function end(e) {
-    if (!drag) return; var d = drag; drag = null; c3.classList.remove("drag");
-    if (!d.moved) { var f = e.target.closest && e.target.closest(".c3-card"); if (f) { var i = +f.dataset.i; if (i === front) zoom(i); else go(i); } auto(); return; }
-    tgt = Math.round(pos + Math.max(-2, Math.min(2, d.v * 260))); kick(); auto();
-  }
-  c3.addEventListener("pointerup", end); c3.addEventListener("pointercancel", end);
-  c3.addEventListener("mouseenter", function () { hover = true; clearTimeout(aTimer); }); c3.addEventListener("mouseleave", function () { hover = false; auto(); });
-  document.addEventListener("visibilitychange", auto);
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; auto(); }, { threshold: .35 }).observe(c3);
-  addEventListener("resize", layout);
-  function zoom(i) { var lb = $("lb"); lb.firstChild.src = IMG + APPS[i].id + "-1.jpg"; lb.firstChild.alt = APPS[i].name; lb.classList.add("on"); }
+  function zoom(src, title) { var lb = $("lb"), im = lb.querySelector("img"); im.src = src; im.alt = title; lb.querySelector("figcaption").textContent = title; lb.classList.add("on"); }
   $("lb").onclick = function () { this.classList.remove("on"); };
   addEventListener("keydown", function (e) { if (e.key === "Escape") $("lb").classList.remove("on"); });
 
+  /* ---------- l'application en images : captures de la version actuelle (tools/captures.py) */
+  var SHOTS = [].slice.call(document.querySelectorAll("#shotList li"));
+  function shotSrc(i, l) { return "img/captures/" + (["fr", "en", "es"].indexOf(l || lang) >= 0 ? (l || lang) : "en") + "-" + SHOTS[i].dataset.shot + ".jpg"; }
+  function shotT(i) { return SHOTS[i].querySelector("b").textContent; }
+  var suite = null, capT, shots = coverSwitch({
+    root: $("s3"), dots: $("s3dots"), n: SHOTS.length, start: 0, ratio: 860 / 1280, bar: 24, part: .5, max: 700, label: shotT,
+    face: function (i) {
+      return '<div class="c3-bar"><i></i><i></i><i></i><img src="img/icon.png" alt=""><span>Solar Duo</span></div>'
+        + '<div class="c3-shot' + (/schema/.test(SHOTS[i].dataset.shot) ? " fit" : "") + '"><img class="shot" src="' + shotSrc(i) + '" alt="" draggable="false" loading="lazy"></div><div class="c3-dim"></div>';
+    },
+    onFront: function (i) {
+      var c = $("shotCap"); c.classList.add("fade"); clearTimeout(capT);
+      capT = setTimeout(function () { c.querySelector("h3").textContent = shotT(i); c.querySelector("p").textContent = SHOTS[i].querySelector("span").textContent; c.classList.remove("fade"); }, REDUCE ? 0 : 160);
+    },
+    onZoom: function (i) { zoom(shotSrc(i), shotT(i)); }
+  });
+  function shotsLang() {
+    shots.cards.forEach(function (f, i) { f.querySelectorAll("img.shot").forEach(function (im) { var u = shotSrc(i); if (im.getAttribute("src") !== u) im.src = u; }); });
+    [].forEach.call($("s3dots").children, function (b, i) { b.setAttribute("aria-label", shotT(i)); });
+    shots.refresh();
+    if (suite) suite.cards.forEach(function (f, i) { if (APPS[i].id === SELF) f.querySelectorAll("img.shot").forEach(function (im) { im.src = appSrc(APPS[i]); }); });
+  }
+
+  /* ---------- les logiciels de la suite DUO */
+  // pour Solar Duo, la capture locale (toujours à jour) remplace celle du portail
+  function appSrc(a) { return a.id === SELF ? "img/captures/" + (["fr", "en", "es"].indexOf(lang) >= 0 ? lang : "en") + "-09-sum.jpg" : IMG + a.id + "-1.jpg"; }
+  suite = coverSwitch({
+    root: $("c3"), dots: $("c3dots"), n: N, start: Math.max(0, APPS.map(function (a) { return a.id; }).indexOf(SELF)), ratio: .62, part: .4, max: 560,
+    label: function (i) { return APPS[i].name; }, cls: function (i) { return APPS[i].photo ? " photo" : ""; },
+    face: function (i) {
+      var a = APPS[i];
+      return '<div class="c3-bar"><i></i><i></i><i></i><img src="' + IMG + a.id + '-icon.png" alt=""><span>' + esc(a.name) + '</span></div>'
+        + '<div class="c3-shot"><img class="shot" src="' + appSrc(a) + '" alt="" draggable="false" loading="lazy"><span class="c3-badge"><img src="' + IMG + a.id + '-icon.png" alt="">' + esc(a.name) + '</span>'
+        + (a.credit ? '<span class="c3-credit">📷 ' + esc(a.credit) + '</span>' : '') + '</div><div class="c3-dim"></div>';
+    },
+    onFront: function (i) { panel(i); },
+    onZoom: function (i) { zoom(appSrc(APPS[i]), APPS[i].name); }
+  });
+
   /* ---------- panneau du logiciel de face */
   function video(a) { var v = a.video || {}; return v[lang] || v.en || v.fr || null; }
-  function panel() {
-    var a = APPS[front], p = $("apanel");
-    [].forEach.call(dotsC.children, function (b, k) { b.classList.toggle("on", k === front); });
-    cards.forEach(function (f, k) { f.classList.toggle("front", k === front); });
+  var apT;
+  function panel(i) {
+    var a = APPS[i], p = $("apanel");
     p.classList.add("fade");
-    setTimeout(function () {
+    clearTimeout(apT); apT = setTimeout(function () {
       p.style.setProperty("--ac", a.color);
       $("apIcon").src = IMG + a.id + "-icon.png"; $("apName").textContent = a.name; $("apFam").textContent = t(a.fam === "dj" ? "fam_dj" : "fam_elec");
       $("apDesc").textContent = t("d_" + a.id);
@@ -190,8 +241,8 @@
     lang = S.strings[l] ? l : "fr";
     document.querySelectorAll("[data-s]").forEach(function (e) { e.textContent = t(e.dataset.s); });
     var fa = document.querySelector("#footApps .all"); if (fa) fa.textContent = "◎ " + t("a_h");
-    front = -1; paint(); rotI = 0; typeRot();
+    shotsLang(); suite.refresh(); rotI = 0; typeRot();
   }
   document.addEventListener("sitelang", function (e) { setLang(e.detail); });
-  layout(); setLang(document.documentElement.lang || "fr");
+  setLang(document.documentElement.lang || "fr");
 })();

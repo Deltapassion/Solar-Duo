@@ -87,11 +87,6 @@ h2{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,4.5vw,46px);line-heig
 .use .num span{font-size:13px;font-weight:600;background:#eef4fa;border:1px solid #d6e3ef;border-radius:999px;padding:3px 10px;direction:ltr}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a5a00;background:#fff1c7;border-radius:999px;padding:3px 10px}
 
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.shots figure img{width:100%;height:auto;background:#fff}
-.shots figcaption{padding:10px 14px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
-.shots .big{grid-column:span 2}
 
 /* téléchargement */
 .dl{position:relative;color:#fff;background:radial-gradient(1200px 500px at 85% 0%,rgba(116,172,223,.22),transparent 60%),linear-gradient(180deg,#0b1f33,#0a1622)}
@@ -169,7 +164,7 @@ footer p{flex-basis:100%;margin:0;font-size:13px}
 @media (max-width:1240px){nav{gap:14px} nav a.l2{display:none}}
 @media (max-width:900px){.support{grid-template-columns:auto 1fr}.sbtn{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.sbtn .btn{flex:1 1 200px}
   .dlhead{grid-template-columns:1fr}.dlhead figure{width:min(420px,100%);transform:none}}
-@media (max-width:820px){.btn.l2b{display:none}.shots{grid-template-columns:1fr}.shots .big{grid-column:auto} nav a.l{display:none}}
+@media (max-width:820px){.btn.l2b{display:none} nav a.l{display:none}}
 @media (max-width:560px){.support{grid-template-columns:1fr;padding:22px}.sbtn{min-width:0}.give span{display:none}.give{padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){.give,.give svg,.support,.support .big,.support .big svg,.sbtn .btn.pri svg{animation:none!important}}
 
@@ -235,8 +230,6 @@ h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg)
 #fonctions .card:hover{transform:translateY(-5px);border-color:rgba(246,180,14,.55);box-shadow:0 16px 36px rgba(0,0,0,.4)}
 #fonctions .card .ic{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 #fonctions .card:hover .ic{transform:scale(1.15) rotate(-8deg)}
-.shots figure{transition:transform .35s,box-shadow .35s,opacity .7s ease}
-.shots figure:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .dlc{transition:background .2s,transform .25s,box-shadow .25s,opacity .7s ease}
 .dlc:hover{transform:translateY(-3px)}
 /* carrousel */
@@ -289,6 +282,17 @@ h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg)
 @media (prefers-reduced-motion:reduce){.c3-cap.on{transition:none}}
 
 .car3d .sub{max-width:none}
+.car3d{overflow:hidden;overflow:clip} /* clip : la section ne peut pas glisser de côté */
+#s3{height:calc(var(--ch)*1.22 + 40px)}
+#s3 + .c3-under{margin-top:0}
+.c3-shot.fit img.shot{object-fit:contain;object-position:center}
+.shotcap{max-width:760px;margin:0 auto 16px;min-height:5.6em;transition:opacity .3s,transform .3s}
+.shotcap.fade{opacity:0;transform:translateY(6px)}
+.shotcap h3{margin:0 0 4px;font-size:clamp(20px,2.6vw,26px);color:#fff}
+.shotcap p{margin:0;font-size:16.5px;line-height:1.5;color:#dfe6f2}
+#lb figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+#lb figure img{min-height:0;flex:0 1 auto}
+#lb figcaption{color:#fff;font-weight:700;font-size:17px;text-align:center}
 .c3-card .c3-bar img{width:16px;height:16px;border-radius:4px;margin-inline-start:6px}
 .c3-badge{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:14px;background:rgba(8,12,24,.78);backdrop-filter:blur(6px);color:#fff;font:800 clamp(13px,1.6vw,18px)/1.1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .c3-badge img{width:clamp(30px,4vw,44px);height:clamp(30px,4vw,44px);border-radius:10px}
@@ -427,22 +431,32 @@ h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg)
   </div>
 </section>
 
-<section id="captures">
-  <div class="wrap">
-    <h2><span data-i="h2c">En images</span></h2>
-    <p class="sub"><span data-i="subc">L'exemple du pavillon F4 à Tarbes, du schéma des protections à la synthèse.</span></p>
-    <div class="shots">
-      <figure class="big"><img data-shot="07b-schema" src="img/captures/fr-07b-schema.jpg" alt="" loading="lazy">
-        <figcaption><span data-i="f1">Schéma unifilaire : coupe-circuits, disjoncteurs, parafoudres, différentiel et mise à la terre de toutes les masses.</span></figcaption></figure>
-      <figure><img data-shot="03-pv" src="img/captures/fr-03-pv.jpg" alt="" loading="lazy">
-        <figcaption><span data-i="f2">Choix des panneaux et calcul de la puissance crête.</span></figcaption></figure>
-      <figure><img data-shot="07-prot" src="img/captures/fr-07-prot.jpg" alt="" loading="lazy">
-        <figcaption><span data-i="f3">Protections avec les règles de choix et les références.</span></figcaption></figure>
-      <figure><img data-shot="08-doc" src="img/captures/fr-08-doc.jpg" alt="" loading="lazy">
-        <figcaption><span data-i="f4">Documentation technique : le catalogue et les fiches des fabricants.</span></figcaption></figure>
-      <figure><img data-shot="09-sum" src="img/captures/fr-09-sum.jpg" alt="" loading="lazy">
-        <figcaption><span data-i="f5">Synthèse à imprimer ou à enregistrer en PDF.</span></figcaption></figure>
-    </div>
+<section id="captures" class="car3d"><div class="wrap"><h2><span data-i="h2c">En images</span></h2><p class="sub"><span data-i="subc">L'exemple du pavillon F4 à Tarbes, onglet par onglet, dans la version 1.1.</span></p></div>
+  <div class="c3" id="s3" tabindex="0" role="region" aria-label="Solar Duo">
+    <div class="c3-scene"><div class="c3-ring"></div></div>
+    <div class="c3-floor"></div>
+    <button class="c3-nav prev" type="button" aria-label="‹">‹</button><button class="c3-nav next" type="button" aria-label="›">›</button>
+  </div>
+  <div class="wrap c3-under">
+    <div class="shotcap" id="shotCap" aria-live="polite"><h3></h3><p></p></div>
+    <div class="c3-dots" id="s3dots"></div><p class="c3-hint"><span data-i="shint">Faites glisser · cliquez sur l'image du centre pour l'agrandir</span></p>
+    <!-- textes des images, traduits comme le reste de la page ; lus par site-anim.js -->
+    <ol id="shotList" hidden>
+      <li data-shot="01-site"><b data-i="p1t">Projet et site</b> <span data-i="p1">Site isolé ou raccordé au réseau, lieu et ensoleillement ; trois exemples de TD à charger en un clic.</span></li>
+      <li data-shot="02-loads"><b data-i="c1t">Bilan énergétique</b> <span data-i="c1">Appareils types, puissance et durée d'utilisation, veille, coefficients Ku et Ks avec leurs tableaux de référence.</span></li>
+      <li data-shot="03-pv"><b data-i="c2t">Panneaux</b> <span data-i="f2">Choix des panneaux et calcul de la puissance crête.</span></li>
+      <li data-shot="04-bat"><b data-i="c3t">Batteries</b> <span data-i="c3">Plomb ou lithium : capacité, autonomie, profondeur de décharge, couplage série / parallèle et courant de court-circuit du parc.</span></li>
+      <li data-shot="05-conv"><b data-i="c4t">Régulateur et onduleur</b> <span data-i="c4">Victron et Studer jusqu'à 5 kVA : tension du champ par grand froid, courant de charge, puissance appelée.</span></li>
+      <li data-shot="06-cab"><b data-i="c5t">Câbles</b> <span data-i="c5">Sections normalisées et chutes de tension entre panneaux, régulateur, batteries et onduleur.</span></li>
+      <li data-shot="07-prot"><b data-i="c6t">Protections</b> <span data-i="f3">Protections avec les règles de choix et les références.</span></li>
+      <li data-shot="07b-schema"><b data-i="p2t">Schéma des protections</b> <span data-i="f1">Schéma unifilaire : coupe-circuits, disjoncteurs, parafoudres, différentiel et mise à la terre de toutes les masses.</span></li>
+      <li data-shot="08-doc"><b data-i="c8t">Documentation technique</b> <span data-i="f4">Documentation technique : le catalogue et les fiches des fabricants.</span></li>
+      <li data-shot="09-sum"><b data-i="c9t">Synthèse imprimable</b> <span data-i="f5">Synthèse à imprimer ou à enregistrer en PDF.</span></li>
+      <li data-shot="10-reseau"><b data-i="p3t">Raccordé au réseau</b> <span data-i="p3">Sans batterie : orientation, inclinaison, puissance crête et production annuelle estimée.</span></li>
+      <li data-shot="11-reglages"><b data-i="p4t">Réglages</b> <span data-i="p4">Neuf thèmes, couleurs au choix, taille du texte, coins et boutons en relief.</span></li>
+      <li data-shot="12-sombre"><b data-i="p5t">Thème sombre</b> <span data-i="p5">Pour le vidéoprojecteur ou le travail du soir ; l'impression reste toujours en clair.</span></li>
+      <li data-shot="13-aide"><b data-i="p6t">Aide</b> <span data-i="p6">La démarche onglet par onglet, des astuces et la notice complète ; touche F1.</span></li>
+    </ol>
   </div>
 </section>
 
@@ -503,9 +517,9 @@ h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg)
 
 <section id="suite" class="car3d"><div class="wrap"><h2><span data-s="a_h">Les logiciels DUO</span></h2><p class="sub"><span data-s="a_sub">Faites défiler les logiciels : chacun se présente, avec son lien de téléchargement.</span></p></div>
   <div class="c3" id="c3" tabindex="0" role="region" aria-label="DUO">
-    <div class="c3-scene"><div class="c3-ring" id="c3ring"></div></div>
+    <div class="c3-scene"><div class="c3-ring"></div></div>
     <div class="c3-floor"></div>
-    <button class="c3-nav prev" id="c3prev" type="button" aria-label="‹">‹</button><button class="c3-nav next" id="c3next" type="button" aria-label="›">›</button>
+    <button class="c3-nav prev" type="button" aria-label="‹">‹</button><button class="c3-nav next" type="button" aria-label="›">›</button>
   </div>
   <div class="wrap c3-under"><div class="c3-dots" id="c3dots"></div><p class="c3-hint"><span data-s="c_hint">Faites glisser · cliquez sur un logiciel pour l'amener au centre</span></p></div>
   <div class="wrap"><article class="apanel" id="apanel" aria-live="polite">
@@ -519,7 +533,7 @@ h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg)
     </div>
   </article></div>
 </section>
-<div id="lb"><img alt=""></div>
+<div id="lb"><figure><img alt=""><figcaption></figcaption></figure></div>
 
 <section id="soutenir" style="padding-top:clamp(40px,6vw,72px)">
   <div class="wrap">
@@ -625,8 +639,6 @@ h1 .ch{display:inline-block;opacity:0;transform:translateY(.4em) rotateX(-70deg)
     els.forEach(function(e){ var k = e.getAttribute("data-i"); e.innerHTML = (l !== "fr" && T[l] && T[l][k] != null) ? T[l][k] : FR[k]; });
     document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     document.getElementById("lang").value = l;
-    var shotLang = APP_LANGS.indexOf(l) >= 0 ? l : "en";
-    document.querySelectorAll("img[data-shot]").forEach(function(im){ im.src = "img/captures/" + shotLang + "-" + im.dataset.shot + ".jpg"; });
     ["navNotice","dlNotice"].forEach(function(id){ document.getElementById(id).href = "notice/index.html?lang=" + l; });
     ["navApp","heroApp","dlApp"].forEach(function(id){ document.getElementById(id).href = appUrl(); });
     if (D("title")) document.title = D("title");

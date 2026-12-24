@@ -1099,6 +1099,10 @@ function renderTabs(){
   if (!vis.includes(tab)) tab = 0;
   $("tabs").innerHTML = TAB_KEYS.map((k,i) => `<button data-tab="${i}" class="${i===tab?"on":""}" ${vis.includes(i)?"":"hidden"}><span class="n">${vis.indexOf(i)+1}</span>${t(k)}</button>`).join("")
     + `<button type="button" class="helptab" id="bHelp" title="${esc(t("help_title"))} (F1)"><span class="n">?</span>${esc(t("help_tab"))}</button>`;
+  { // l'onglet actif reste visible dans la barre, sans passer sous « Aide »
+    const bar = $("tabs"), a = bar.querySelector("button.on"), room = bar.clientWidth - $("bHelp").offsetWidth;
+    if (a){ const x = a.offsetLeft - bar.offsetLeft; if (x < bar.scrollLeft) bar.scrollLeft = x - 30; else if (x + a.offsetWidth > bar.scrollLeft + room) bar.scrollLeft = x + a.offsetWidth - room + 16; }
+  }
   TAB_IDS.forEach((id,i) => $(id).classList.toggle("on", i===tab));
   document.querySelectorAll(".iso").forEach(el => el.style.display = S.mode==="isole" ? "" : "none");
   document.querySelectorAll(".grd").forEach(el => el.style.display = S.mode==="reseau" ? "" : "none");
