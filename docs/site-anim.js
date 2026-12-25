@@ -228,7 +228,7 @@
       var me = a.id === SELF;
       $("apSite").href = me ? "#top" : a.site; $("apSite").target = me ? "" : "_blank";
       $("apDl").href = me ? "#telecharger" : a.site + "#telecharger"; $("apDl").target = me ? "" : "_blank";
-      var v = video(a); $("apVideo").hidden = !v; if (v) $("apVideo").href = "https://youtu.be/" + v;
+      var v = video(a); $("apVideo").hidden = !v; if (v) $("apVideo").href = /^https?:/.test(v) ? v : "https://youtu.be/" + v;
       p.classList.remove("fade");
     }, REDUCE ? 0 : 180);
   }
